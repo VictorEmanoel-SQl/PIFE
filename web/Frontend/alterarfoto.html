@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alterar Foto de Perfil</title>
+    <link rel="stylesheet" href="css/alterarfoto.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <header class="cabecalho">
+        <img src="logoTest.png" alt="Logo IFCE">
+        <h2>Portal IFCE Eventos</h2>
+    </header>
+
+    <main>
+
+        <a href="index.html" class="voltar">
+            Voltar para o início
+        </a>
+
+        <section class="card">
+
+            <h1>Alterar foto de perfil</h1>
+
+            <p>
+                Escolha uma nova imagem para
+                <br> sua nova foto de perfil.
+            </p>
+
+            <div class="perfil">
+                <i class="fa-regular fa-user"></i>
+            </div>
+
+            <label for="imagem" class="area-upload">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+
+                <span>
+                    Clique para selecionar uma imagem ou
+                    <br> arraste e solte.
+                </span>
+
+                <small>Formatos aceitos: PNG e JPG</small>
+            </label>
+
+            <input type="file" id="imagem" accept="image/png, image/jpeg">
+
+            <button class="salvar">Salvar</button>
+
+        </section>
+
+    </main>
+
+</body>
+
+<script src="js/alterarfoto.js"></script>
+</html>

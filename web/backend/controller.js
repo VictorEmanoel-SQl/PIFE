@@ -6,8 +6,10 @@ const router = express.Router();
 
 const db = require('./node_connectionBD');
 const { upload } = require('./upload');
-// Cadastro
-router.post('/cadastrar', async (req, res) => {
+// ==========================
+// CADASTRO DE PARTICIPANTE
+// ==========================
+router.post('/cadastrar-participante', async (req, res) => {
     const { nome, email, senha, matricula, data_nascimento } = req.body;
 
     if (!nome || !email || !senha || !matricula || !data_nascimento) {
@@ -16,14 +18,12 @@ router.post('/cadastrar', async (req, res) => {
 
     try {
         const hash = await bcrypt.hash(senha, 10);
-
-        const sql = "INSERT INTO usuarios (nome, email, senha, matricula, data_nascimento) VALUES (?, ?, ?, ?, ?)";
+        const sql = "INSERT INTO participante (nome, email, senha, matricula, data_nascimento) VALUES (?, ?, ?, ?, ?)";
         
         db.query(sql, [nome, email, hash, matricula, data_nascimento], (err, result) => {
             if (err) {
                 console.error(err);
-                
-                if(err.code === 'ER_DUP_ENTRY') {
+                if (err.code === 'ER_DUP_ENTRY') {
                     if (err.sqlMessage && err.sqlMessage.includes('matricula')) {
                         return res.status(409).json({ success: false, message: "Esta matrícula já está registada." });
                     }
@@ -33,16 +33,52 @@ router.post('/cadastrar', async (req, res) => {
                 }
                 return res.status(500).json({ success: false, message: "Erro na base de dados ao registar." });
             }
-            return res.status(201).json({ success: true, message: "Cadastro realizado com sucesso!" });
+            return res.status(201).json({ success: true, message: "Cadastro de participante realizado com sucesso!" });
         });
-
     } catch (error) {
         console.error(error);
         return res.status(500).json({ success: false, message: "Erro interno no servidor" });
     }
 });
 
-// Login
+// ==========================
+// CADASTRO DE ORGANIZADOR
+// ==========================
+router.post('/cadastrar-organizador', async (req, res) => {
+    const { nome, email, senha, matricula, data_nascimento } = req.body;
+
+    if (!nome || !email || !senha || !matricula || !data_nascimento) {
+        return res.status(400).json({ success: false, message: "Preencha todos os campos" });
+    }
+
+    try {
+        const hash = await bcrypt.hash(senha, 10);
+        const sql = "INSERT INTO administrador (nome, email, senha, matricula, data_nascimento) VALUES (?, ?, ?, ?, ?)";
+        
+        db.query(sql, [nome, email, hash, matricula, data_nascimento], (err, result) => {
+            if (err) {
+                console.error(err);
+                if (err.code === 'ER_DUP_ENTRY') {
+                    if (err.sqlMessage && err.sqlMessage.includes('matricula')) {
+                        return res.status(409).json({ success: false, message: "Esta matrícula SIAPE já está registada." });
+                    }
+                    if (err.sqlMessage && err.sqlMessage.includes('email')) {
+                        return res.status(409).json({ success: false, message: "Este email já está registado." });
+                    }
+                }
+                return res.status(500).json({ success: false, message: "Erro na base de dados ao registar." });
+            }
+            return res.status(201).json({ success: true, message: "Cadastro de organizador realizado com sucesso!" });
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ success: false, message: "Erro interno no servidor" });
+    }
+});
+
+// ==========================
+// LOGIN UNIFICADO (Consulta ambas as tabelas)
+// ==========================
 router.post('/login', async (req, res) => {
     const { matricula, senha } = req.body;
 
@@ -51,26 +87,46 @@ router.post('/login', async (req, res) => {
     }
 
     try {
-        const sql = "SELECT * FROM usuarios WHERE matricula = ?";
+        // 1. Tenta buscar na tabela 'participante'
+        const sqlParticipante = "SELECT * FROM participante WHERE matricula = ?";
         
-        db.query(sql, [matricula], async (err, results) => {
+        db.query(sqlParticipante, [matricula], async (err, resultsPart) => {
             if (err) {
                 console.error(err);
                 return res.status(500).json({ success: false, message: "Erro no banco de dados" });
             }
 
-            if (results.length === 0) {
-                return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
+            if (resultsPart.length > 0) {
+                const user = resultsPart[0];
+                const senhaValida = await bcrypt.compare(senha, user.senha);
+                if (senhaValida) {
+                    return res.json({ success: true, tipo: 'participante', redirectTo: "/dashboard.html" });
+                } else {
+                    return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
+                }
             }
 
-            const user = results[0];
-            const senhaValida = await bcrypt.compare(senha, user.senha);
+            // 2. Se não encontrou em participante, busca na tabela 'organizador'
+            const sqlOrganizador = "SELECT * FROM administrador WHERE matricula = ?";
+            db.query(sqlOrganizador, [matricula], async (err, resultsOrg) => {
+                if (err) {
+                    console.error(err);
+                    return res.status(500).json({ success: false, message: "Erro no banco de dados" });
+                }
 
-            if (senhaValida) {
-                return res.json({ success: true, redirectTo: "/dashboard.html" });
-            } else {
-                return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
-            }
+                if (resultsOrg.length === 0) {
+                    return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
+                }
+
+                const user = resultsOrg[0];
+                const senhaValida = await bcrypt.compare(senha, user.senha);
+
+                if (senhaValida) {
+                    return res.json({ success: true, tipo: 'organizador', redirectTo: "/dashboard.html" });
+                } else {
+                    return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
+                }
+            });
         });
 
     } catch (error) {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal IFCE Eventos</title>
     <!-- Ajuste o caminho do CSS conforme a sua pasta -->
-    <link rel="stylesheet" href="css/cadastro.css">
+    <link rel="stylesheet" href="css/cadastroOrg.css">
 </head>
 <body>
     <!-- =========================
@@ -32,7 +32,7 @@
             <!-- TÍTULO -->
             <h1>Cadastre-se</h1>
 
-            <!-- ADICIONADO ID AQUI -->
+            <!-- FORMULÁRIO -->
             <form id="formCadastro">
                 <div class="formulario">
 
@@ -40,7 +40,7 @@
                     <div class="lado-esquerdo">
                         <div class="campo">
                             <label for="nome">Nome Completo</label>
-                            <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo" required>
+                            <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo" required inputmode="text" maxlength="100" oninput="this.value = this.value.replace(/[^A-Za-zÀ-ÿ\s]/g, '')">
                         </div>
 
                         <div class="campo">
@@ -58,8 +58,8 @@
                     <div class="lado-direito">
                         <div class="campo">
                             <label for="ocultar_senha">Senha</label>
-                            <div class="senha-container">
-                                <input type="password" id="ocultar_senha" name="senha" placeholder="Digite sua senha" required>
+                            <div class="senha-container" id="quantidade" id="simboloEspecial" id="letraMaiuscula">
+                                <input type="password" id="ocultar_senha" name="senha" placeholder="Digite sua senha" minlength="8" required>
                                 <button type="button" class="mostrar-senha" id="mostrar-senha" aria-label="Mostrar senha">◉</button>
                             </div>
                         </div>
@@ -67,7 +67,7 @@
                         <div class="campo"> 
                             <label for="confirmar">Confirmar senha</label>
                             <div class="senha-container">
-                                <input type="password" id="confirmar" name="confirmar" placeholder="Digite sua senha novamente" required>
+                                <input type="password" id="confirmar" name="confirmar" placeholder="Digite sua senha novamente" minlength="8" required>
                                 <button type="button" class="mostrar-senha" id="mostrar-confirmar" aria-label="Mostrar senha">◉</button>
                             </div>
                         </div>
@@ -77,7 +77,7 @@
                             <div class="data-container">
                                 <input type="text" id="dia" name="dia" placeholder="DD" inputmode="numeric" maxlength="2" pattern="[0-9]{2}" required>
                                 <input type="text" id="mes" name="mes" placeholder="MM" inputmode="numeric" maxlength="2" pattern="[0-9]{2}" required>
-                                <input type="text" id="ano" name="ano" placeholder="YYYY" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required> 
+                                <input type="number" id="ano" name="ano" placeholder="YYYY" min="1900" max="2020" inputmode="numeric" maxlength="4" required> 
                             </div>
                         </div>
                     </div>

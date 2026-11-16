@@ -96,7 +96,7 @@
 
         <div class="contato">
             <h3>Contato</h3>
-            <p>◎ <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a9c5cfcacc9a98e9cec4c8c0c587cac6c4">[email&#160;protected]</a></p>
+            <p>◎ suporte@portalifce.com</p>
             <p>♧ (88) 9 4002-8922</p>
             <p>➤ Rua João Pessoa, 123, Cedro-CE</p>
         </div>
@@ -112,6 +112,12 @@
     </footer>
 
     <!-- MODAL DO PERFIL -->
+
+    <!---------------------------------------------------------------------------------------------------------------------->
+    <!---------------------------------------------------------------------------------------------------------------------->
+    <!---------------------------------------------------------------------------------------------------------------------->
+    <!---------------------------------------------------------------------------------------------------------------------->
+
     <div
         id="modalPerfil"
         class="modal-fundo"
@@ -129,42 +135,26 @@
             >
                 &times;
             </button>
-            <!-- ALTERAR SENHA -->
-            <button
-                class="opcao-perfil"
-                type="button"
-            >
-                <span class="icone">🔒</span>
-                <span onclick="senhareset()">Alterar senha</span>
-            </button>
 
-            <!-- ALTERAR FOTO -->
+            <!-- ALTERAR FOTO (Com redirecionamento para alterarfoto.html) -->
             <button
                 class="opcao-perfil"
                 type="button"
+                onclick="window.location.href='alterarfoto.html'"
             >
                 <span class="icone">🖼️</span>
                 <span>Alterar foto de perfil</span>
             </button>
 
-            <!-- INSCRIÇÕES -->
+            <!-- ALTERAR SENHA (Com redirecionamento para senhareset.html) -->
             <button
                 class="opcao-perfil"
                 type="button"
+                onclick="window.location.href='senhareset.html'"
             >
-                <span class="icone">☑</span>
-                <span>Minhas inscrições</span>
+                <span class="icone">🔒</span>
+                <span>Alterar senha</span>
             </button>
-
-            <!-- CERTIFICADOS -->
-            <button
-                class="opcao-perfil"
-                type="button"
-            >
-                <span class="icone">🏅</span>
-                <span>Meus certificados</span>
-            </button>
-
 
             <!-- SAIR -->
             <button
@@ -177,6 +167,11 @@
             </button>
         </div>
     </div>
+
+    <!---------------------------------------------------------------------------------------------------------------------->
+    <!---------------------------------------------------------------------------------------------------------------------->
+    <!---------------------------------------------------------------------------------------------------------------------->
+    <!---------------------------------------------------------------------------------------------------------------------->
 
     <!-- Conexão com o JavaScript -->
     <script src="js/organizador.js"></script>
