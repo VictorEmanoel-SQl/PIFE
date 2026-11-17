@@ -1,66 +1,80 @@
 const formCadastro = document.getElementById('formCadastro');
 
 async function processarCadastro() {
+    const inputSenhaEl = document.getElementById("ocultar_senha");
+    const inputConfirmarEl = document.getElementById("confirmar");
+    const inputAnoEl = document.getElementById("ano");
+
+    // Limpa erros anteriores antes de validar tudo de novo
+    inputSenhaEl.setCustomValidity("");
+    inputConfirmarEl.setCustomValidity("");
+    inputAnoEl.setCustomValidity("");
+
     const nome = document.getElementById("nome").value;
     const email = document.getElementById("email").value;
     const matricula = document.getElementById("matricula").value;
-    const senha = document.getElementById("ocultar_senha").value;
-    const confirmarSenha = document.getElementById("confirmar").value;
+    const senha = inputSenhaEl.value;
+    const confirmarSenha = inputConfirmarEl.value;
 
     const diaVal = document.getElementById("dia").value;
     const mesVal = document.getElementById("mes").value;
-    const anoVal = parseInt(document.getElementById("ano").value);
+    const anoVal = parseInt(inputAnoEl.value);
+    
+    // Montagem correta da data de nascimento
     const data_nascimento = `${anoVal}-${mesVal}-${diaVal}`;
 
     // 1. Validação do Ano de Nascimento (Não pode ser maior que 2020)
     if (anoVal > 2020) {
-        const inputAno = document.getElementById("ano");
-        inputAno.setCustomValidity("O ano de nascimento não pode ser maior que 2020.");
-        inputAno.reportValidity();
+        inputAnoEl.setCustomValidity("O ano de nascimento não pode ser maior que 2020.");
+        inputAnoEl.reportValidity();
         return;
     } else {
-        document.getElementById("ano").setCustomValidity("");
+        inputAnoEl.setCustomValidity("");
     }
 
-    // 2. Validação de segurança da senha (mínimo 8 caracteres, 1 maiúscula, 1 caractere especial)
+    // 2. Validação de segurança da senha
     const regexMaiuscula = /[A-Z]/;
     const regexEspecial = /[!@#$%^&*(),.?":{}|<>]/;
 
     if (senha.length < 8) {
-        const inputSenha = document.getElementById("ocultar_senha");
-        inputSenha.setCustomValidity("A senha deve conter no mínimo 8 caracteres.");
-        inputSenha.reportValidity();
+        inputSenhaEl.setCustomValidity("A senha deve conter no mínimo 8 caracteres.");
+        inputSenhaEl.reportValidity();
         return;
     }
 
     if (!regexMaiuscula.test(senha)) {
-        const inputSenha = document.getElementById("ocultar_senha");
-        inputSenha.setCustomValidity("A senha deve conter pelo menos uma letra maiúscula.");
-        inputSenha.reportValidity();
+        inputSenhaEl.setCustomValidity("A senha deve conter pelo menos uma letra maiúscula.");
+        inputSenhaEl.reportValidity();
         return;
     }
 
     if (!regexEspecial.test(senha)) {
-        const inputSenha = document.getElementById("ocultar_senha");
-        inputSenha.setCustomValidity("A senha deve conter pelo menos um caractere especial (ex: @, #, $, !).");
-        inputSenha.reportValidity();
+        inputSenhaEl.setCustomValidity("A senha deve conter pelo menos um caractere especial (ex: @, #, $, !).");
+        inputSenhaEl.reportValidity();
         return;
     }
 
-    document.getElementById("ocultar_senha").setCustomValidity("");
+    inputSenhaEl.setCustomValidity("");
 
     // 3. Validação se as senhas coincidem
     if (senha !== confirmarSenha) {
-        const inputConfirmar = document.getElementById("confirmar");
-        inputConfirmar.setCustomValidity("As senhas não estão iguais");
-        inputConfirmar.reportValidity();
+        inputConfirmarEl.setCustomValidity("As senhas não estão iguais");
+        inputConfirmarEl.reportValidity();
         return;
     }
 
-    document.getElementById("confirmar").setCustomValidity("");
+    inputConfirmarEl.setCustomValidity("");
+
+    // 4. Identificação dinâmica da rota (Participante vs Organizador)
+    const caminhoAtual = window.location.pathname;
+    let endpoint = "/cadastrar-participante"; // Rota padrão
+
+    if (caminhoAtual.includes("Org") || caminhoAtual.includes("organizador")) {
+        endpoint = "/cadastrar-organizador";
+    }
 
     try {
-        const response = await fetch("/cadastrar", {
+        const response = await fetch(endpoint, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

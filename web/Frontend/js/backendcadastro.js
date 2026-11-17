@@ -94,8 +94,11 @@ if (dia && mes && ano) {
     });
 }
 
+// Limpa os erros personalizados assim que o usuário digita nos campos
+if (inputSenha) {
+    inputSenha.addEventListener("input", () => inputSenha.setCustomValidity(""));
+}
 
-if (inputSenha && inputConfirmar) {
-    inputSenha.addEventListener("input", () => inputConfirmar.setCustomValidity(""));
+if (inputConfirmar) {
     inputConfirmar.addEventListener("input", () => inputConfirmar.setCustomValidity(""));
 }

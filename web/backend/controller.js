@@ -100,7 +100,11 @@ router.post('/login', async (req, res) => {
                 const user = resultsPart[0];
                 const senhaValida = await bcrypt.compare(senha, user.senha);
                 if (senhaValida) {
-                    return res.json({ success: true, tipo: 'participante', redirectTo: "/dashboard.html" });
+                    return res.json({ 
+                        success: true, 
+                        tipo: 'participante', 
+                        redirectTo: "/participante.html" // <--- Altere aqui para a tela do participante
+                    });
                 } else {
                     return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
                 }
@@ -122,7 +126,7 @@ router.post('/login', async (req, res) => {
                 const senhaValida = await bcrypt.compare(senha, user.senha);
 
                 if (senhaValida) {
-                    return res.json({ success: true, tipo: 'organizador', redirectTo: "/dashboard.html" });
+                    return res.json({ success: true, tipo: 'organizador', redirectTo: "/organizador.html" });
                 } else {
                     return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
                 }

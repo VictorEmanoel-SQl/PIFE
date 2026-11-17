@@ -42,6 +42,9 @@ async function fazerLogin() {
         const resultado = await response.json();
 
         if (response.ok && resultado.success) {
+            // Salva o tipo e dados úteis no navegador se precisar usar na dashboard
+            localStorage.setItem("tipoUsuario", resultado.tipo);
+            
             window.location.href = resultado.redirectTo;
         } else {
             alert("Erro: " + (resultado.message || "Falha ao realizar login"));
@@ -60,6 +63,6 @@ enviar.addEventListener('click', function(event) {
 const criarConta = document.getElementById('criarConta');
 criarConta.addEventListener('click', function(event) {
     event.preventDefault();
-    window.location.href = '/cadastro.html';
+    window.location.href = '/escolherarea.html';
 });
 
