@@ -57,13 +57,12 @@
         <main class="conteudo">
             <div class="espacamento">
                 <h1>Eventos mais recentes</h1>
-                <!-- Tela do ORGANIZADOR: aqui fica o botão de criar evento -->
+                <!-- Tela do ORGANIZADOR: aqui fica o botão de criar evento (começa oculto pelo CSS) -->
                 <button type="button" id="criareventos" class="criarevento" value="Criar evento">
                     <img src="assets/icons/plus.svg" alt="" width="20" height="15" class="btn-icone">
                     Criar evento
                 </button>
             </div>
-            <!-- #lista-eventos precisa ser IRMÃO do .estado-vazio, NÃO filho dele -->
             <div id="lista-eventos" class="lista-eventos"></div>
             <div class="estado-vazio">
                 <p>NÃO HÁ NENHUM EVENTO</p>
@@ -112,12 +111,6 @@
     </footer>
 
     <!-- MODAL DO PERFIL -->
-
-    <!---------------------------------------------------------------------------------------------------------------------->
-    <!---------------------------------------------------------------------------------------------------------------------->
-    <!---------------------------------------------------------------------------------------------------------------------->
-    <!---------------------------------------------------------------------------------------------------------------------->
-
     <div
         id="modalPerfil"
         class="modal-fundo"
@@ -132,28 +125,29 @@
                 class="fechar-modal"
                 type="button"
                 onclick="fecharPerfil()"
+                aria-label="Fechar"
             >
                 &times;
             </button>
 
-            <!-- ALTERAR FOTO (Com redirecionamento para alterarfoto.html) -->
+            <!-- ALTERAR SENHA -->
+            <button
+                class="opcao-perfil"
+                type="button"
+                onclick="window.location.href='redefinirsenha.html'"
+            >
+                <span class="icone">🔑</span>
+                <span>Alterar senha</span>
+            </button>
+
+            <!-- ALTERAR FOTO -->
             <button
                 class="opcao-perfil"
                 type="button"
                 onclick="window.location.href='alterarfoto.html'"
             >
-                <span class="icone">🖼️</span>
+                <span class="icone">👤</span>
                 <span>Alterar foto de perfil</span>
-            </button>
-
-            <!-- ALTERAR SENHA (Com redirecionamento para senhareset.html) -->
-            <button
-                class="opcao-perfil"
-                type="button"
-                onclick="window.location.href='senhareset.html'"
-            >
-                <span class="icone">🔒</span>
-                <span>Alterar senha</span>
             </button>
 
             <!-- SAIR -->
@@ -162,16 +156,11 @@
                 type="button"
                 onclick="sair()"
             >
-                <span class="icone">↪</span>
+                <span class="icone">🚪</span>
                 <span>Sair</span>
             </button>
         </div>
     </div>
-
-    <!---------------------------------------------------------------------------------------------------------------------->
-    <!---------------------------------------------------------------------------------------------------------------------->
-    <!---------------------------------------------------------------------------------------------------------------------->
-    <!---------------------------------------------------------------------------------------------------------------------->
 
     <!-- Conexão com o JavaScript -->
     <script src="js/organizador.js"></script>

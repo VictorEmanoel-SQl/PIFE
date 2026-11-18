@@ -202,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // 5. MODAL DO PERFIL
 function abrirPerfil() {
+    localStorage.setItem("paginaOrigem", "organizador.html");
     const modal = document.getElementById("modalPerfil");
     modal.style.display = "flex";
 }

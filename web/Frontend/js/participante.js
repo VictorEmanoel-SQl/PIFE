@@ -80,11 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Sistema de Pesquisa
     const inputPesquisa = document.querySelector('.pesquisa input');
     const btnPesquisa = document.querySelector('.pesquisa button');
-    const criarevento = document.getElementById('criareventos');
-
-    criarevento.addEventListener('click', () => {
-        window.location.href = 'criareventos.html';
-    });
 
     function executarPesquisa() {
         const termo = inputPesquisa.value.trim();
@@ -113,10 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
             titulo: "Eventos mais recentes",
             vazio: "NÃO HÁ NENHUM EVENTO"
         },
-        "Meus eventos": {
-            titulo: "Meus eventos criados",
-            vazio: "VOCÊ AINDA NÃO CRIOU NENHUM EVENTO"
-        },
         "Minhas inscrições": {
             titulo: "Minhas inscrições",
             vazio: "VOCÊ NÃO ESTÁ INSCRITO EM NENHUM EVENTO"
@@ -139,8 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const textoCompleto = link.textContent.trim();
             let chaveAba = "Eventos";
 
-            if (textoCompleto.includes("Meus eventos")) chaveAba = "Meus eventos";
-            else if (textoCompleto.includes("Minhas inscrições")) chaveAba = "Minhas inscrições";
+            if (textoCompleto.includes("Minhas inscrições")) chaveAba = "Minhas inscrições";
             else if (textoCompleto.includes("Meus certificados")) chaveAba = "Meus certificados";
 
             // Altera o título e a mensagem de estado vazio dinamicamente
@@ -173,6 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // 4. CÓDIGO DO MODAL EXATO QUE VOCÊ ENVIOU
 function abrirPerfil() {
+    localStorage.setItem("paginaOrigem", "participante.html");
     const modal = document.getElementById("modalPerfil");
     modal.style.display = "flex";
 }

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal IFCE Eventos</title>
-    <link rel="stylesheet" href="css/eventos.css">
+    <link rel="stylesheet" href="css/participante.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
 
@@ -18,11 +19,11 @@
         <div class="acoes">
             <div class="pesquisa">
                 <input type="text" placeholder="Pesquisar Eventos">
-                <button aria-label="Pesquisar">⌕</button>
+                <button aria-label="Pesquisar"><i class="fa-solid fa-magnifying-glass"></i></button>
             </div>
 
             <button class="perfil" onclick="abrirPerfil()" aria-label="Perfil">
-                <span>♙</span>
+                <i class="fa-regular fa-user"></i>
             </button>
         </div>
     </header>
@@ -30,23 +31,19 @@
     <!-- Conteúdo principal -->
     <div class="layout">
 
-        <!-- Menu lateral -->
+        <!-- Menu lateral (Sem "Meus eventos") -->
         <aside class="menu">
             <nav>
                 <a href="#" class="ativo">
-                    <span>▣</span> Eventos
+                    <i class="fa-solid fa-calendar-days"></i> Eventos
                 </a>
 
                 <a href="#">
-                    <span>▦</span> Meus eventos
+                    <i class="fa-solid fa-check"></i> Minhas inscrições
                 </a>
 
                 <a href="#">
-                    <span>☑</span> Minhas inscrições
-                </a>
-
-                <a href="#">
-                    <span>♙</span> Meus certificados
+                    <i class="fa-solid fa-award"></i> Meus certificados
                 </a>
             </nav>
 
@@ -57,16 +54,15 @@
         <main class="conteudo">
             <h1>Eventos mais recentes</h1>
             
-           
-                <div id="lista-eventos" class="lista-eventos"></div>
-                 <div class="estado-vazio">
+            <div id="lista-eventos" class="lista-eventos"></div>
+            <div class="estado-vazio">
                 <p>NÃO HÁ NENHUM EVENTO</p>
             </div>
 
             <button class="voltar-topo"
                     onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
                     aria-label="Voltar ao topo">
-                ↑
+                <i class="fa-solid fa-arrow-up"></i>
             </button>
         </main>
 
@@ -74,13 +70,11 @@
 
     <!-- Rodapé -->
     <footer class="rodape">
-
         <div class="sobre">
             <div class="marca-rodape">
                 <img src="assets/logoif.png" alt="Logo IFCE">
                 <h3>Portal IFCE Eventos</h3>
             </div>
-
             <p>
                 Plataforma de visualização<br>
                 de Eventos no IFCE - Campus<br>
@@ -90,89 +84,49 @@
 
         <div class="contato">
             <h3>Contato</h3>
-            <p>◎ lfce31@gmail.com</p>
-            <p>♧ (88) 9 4002-8922</p>
-            <p>➤ Rua João Pessoa, 123, Cedro-CE</p>
+            <p><i class="fa-regular fa-envelope"></i> lfce31@gmail.com</p>
+            <p><i class="fa-solid fa-phone"></i> (88) 9 4002-8922</p>
+            <p><i class="fa-solid fa-location-arrow"></i> Rua João Pessoa, 123, Cedro-CE</p>
         </div>
 
         <div class="desenvolvedores">
             <h3>Desenvolvedores</h3>
-            <p>♙ Alisson</p>
-            <p>♙ Ana Clara</p>
-            <p>♙ João Vitor</p>
-            <p>♙ Victor Emanuel</p>
+            <p><i class="fa-regular fa-user"></i> Alisson</p>
+            <p><i class="fa-regular fa-user"></i> Ana Clara</p>
+            <p><i class="fa-regular fa-user"></i> João Vitor</p>
+            <p><i class="fa-regular fa-user"></i> Victor Emanuel</p>
         </div>
-
     </footer>
 
-    <!-- MODAL DO PERFIL -->
-    <div
-        id="modalPerfil"
-        class="modal-fundo"
-        onclick="fecharPerfilFora(event)"
-    >
-        <div
-            class="modal-conteudo"
-            onclick="event.stopPropagation()"
-        >
+    <!-- MODAL DO PERFIL (Idêntico ao do Organizador) -->
+    <div id="modalPerfil" class="modal-fundo" onclick="fecharPerfilFora(event)">
+        <div class="modal-conteudo" onclick="event.stopPropagation()">
+            
             <!-- BOTÃO FECHAR -->
-            <button
-                class="fechar-modal"
-                type="button"
-                onclick="fecharPerfil()"
-            >
+            <button class="fechar-modal" type="button" onclick="fecharPerfil()">
                 &times;
             </button>
+
             <!-- ALTERAR SENHA -->
-            <button
-                class="opcao-perfil"
-                type="button"
-            >
-                <span class="icone">🔒</span>
+            <button class="opcao-perfil" type="button" onclick="window.location.href='redefinirsenha.html'">
+                <i class="fa-solid fa-lock"></i>
                 <span>Alterar senha</span>
             </button>
 
             <!-- ALTERAR FOTO -->
-            <button
-                class="opcao-perfil"
-                type="button"
-            >
-                <span class="icone">🖼️</span>
+            <button class="opcao-perfil" type="button" onclick="window.location.href='alterarfoto.html'">
+                <i class="fa-regular fa-image"></i>
                 <span>Alterar foto de perfil</span>
             </button>
 
-            <!-- INSCRIÇÕES -->
-            <button
-                class="opcao-perfil"
-                type="button"
-            >
-                <span class="icone">☑</span>
-                <span>Minhas inscrições</span>
-            </button>
-
-            <!-- CERTIFICADOS -->
-            <button
-                class="opcao-perfil"
-                type="button"
-            >
-                <span class="icone">🏅</span>
-                <span>Meus certificados</span>
-            </button>
-
-
             <!-- SAIR -->
-            <button
-                class="opcao-perfil sair"
-                type="button"
-                onclick="sair()"
-            >
-                <span class="icone">↪</span>
+            <button class="opcao-perfil sair" type="button" onclick="sair()">
+                <i class="fa-solid fa-right-from-bracket"></i>
                 <span>Sair</span>
             </button>
         </div>
     </div>
 
-    <!-- Conexão com o JavaScript -->
     <script src="js/participante.js"></script>
 </body>
 </html>

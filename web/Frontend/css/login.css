@@ -377,13 +377,12 @@ body {
 /* Criar conta */
 
 .botoes .btn-criar {
-    border-color: var(--cor-primaria);
-    background-color: transparent;
-    color: var(--cor-primaria);
+    background-color: var(--cor-primaria);
+    color: var(--cor-branca);
 }
 
 .botoes .btn-criar:hover {
-    background-color: #e5f3e6;
+    background-color: var(--cor-primaria-escura);
 }
 
 /* Entrar */

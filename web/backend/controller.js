@@ -6,6 +6,7 @@ const router = express.Router();
 
 const db = require('./node_connectionBD');
 const { upload } = require('./upload');
+
 // ==========================
 // CADASTRO DE PARTICIPANTE
 // ==========================
@@ -87,7 +88,7 @@ router.post('/login', async (req, res) => {
     }
 
     try {
-        // 1. Tenta buscar na tabela 'participante'
+        // Tenta buscar na tabela 'participante'
         const sqlParticipante = "SELECT * FROM participante WHERE matricula = ?";
         
         db.query(sqlParticipante, [matricula], async (err, resultsPart) => {
@@ -103,14 +104,14 @@ router.post('/login', async (req, res) => {
                     return res.json({ 
                         success: true, 
                         tipo: 'participante', 
-                        redirectTo: "/participante.html" // <--- Altere aqui para a tela do participante
+                        redirectTo: "/participante.html" 
                     });
                 } else {
                     return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
                 }
             }
 
-            // 2. Se não encontrou em participante, busca na tabela 'organizador'
+            // Se não encontrou em participante, busca na tabela 'administrador' (organizador)
             const sqlOrganizador = "SELECT * FROM administrador WHERE matricula = ?";
             db.query(sqlOrganizador, [matricula], async (err, resultsOrg) => {
                 if (err) {
@@ -139,9 +140,9 @@ router.post('/login', async (req, res) => {
     }
 });
 
-//uploads
-
-// Cadastro de evento com imagem
+// ==========================
+// CADASTRO DE EVENTO COM IMAGEM
+// ==========================
 router.post('/eventos', upload.single('imagem'), (req, res) => {
     const {
         titulo,
@@ -228,7 +229,78 @@ router.post('/eventos', upload.single('imagem'), (req, res) => {
     });
 });
 
-// Listagem dos eventos
+// ==========================
+// CADASTRO DE ATIVIDADE VINCULADA A UM EVENTO
+// ==========================
+router.post('/atividades', (req, res) => {
+    const {
+        evento_id,
+        titulo,
+        categoria,
+        organizador,
+        data_atividade,
+        hora_inicio,
+        hora_fim,
+        local_atividade,
+        numero_vagas,
+        descricao
+    } = req.body;
+
+    if (!evento_id || !titulo || !categoria || !organizador || !data_atividade || !hora_inicio || !hora_fim || !local_atividade || !numero_vagas || !descricao) {
+        return res.status(400).json({ success: false, message: 'Preencha todos os campos da atividade.' });
+    }
+
+    const vagas = Number(numero_vagas);
+    if (!Number.isInteger(vagas) || vagas < 1) {
+        return res.status(400).json({ success: false, message: 'Informe um número de vagas válido.' });
+    }
+
+    const sql = `
+        INSERT INTO atividades (
+            evento_id, titulo, categoria, organizador,
+            data_atividade, hora_inicio, hora_fim,
+            local_atividade, numero_vagas, descricao
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const valores = [
+        evento_id, titulo, categoria, organizador,
+        data_atividade, hora_inicio, hora_fim,
+        local_atividade, vagas, descricao
+    ];
+
+    db.query(sql, valores, (err, result) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ success: false, message: 'Erro ao salvar a atividade no banco.' });
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: 'Atividade cadastrada com sucesso!',
+            id: result.insertId
+        });
+    });
+});
+
+// Listar atividades de um evento específico
+router.get('/eventos/:id/atividades', (req, res) => {
+    const eventoId = req.params.id;
+    const sql = 'SELECT * FROM atividades WHERE evento_id = ? ORDER BY data_atividade, hora_inicio';
+
+    db.query(sql, [eventoId], (err, rows) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ success: false, message: 'Erro ao buscar atividades.' });
+        }
+        return res.json({ success: true, atividades: rows });
+    });
+});
+
+// ==========================
+// LISTAGEM DE EVENTOS
+// ==========================
 router.get('/eventos', (req, res) => {
     const sql = `
         SELECT id, titulo, imagem_evento, categoria, organizador,
@@ -254,7 +326,10 @@ router.get('/eventos', (req, res) => {
         });
     });
 });
-// Redefinição de Senha por Matrícula
+
+// ==========================
+// REDEFINIÇÃO DE SENHA (Sequencial)
+// ==========================
 router.post('/reset-senha', async (req, res) => {
     const { matricula, novaSenha } = req.body;
 
@@ -265,19 +340,35 @@ router.post('/reset-senha', async (req, res) => {
     try {
         const hash = await bcrypt.hash(novaSenha, 10);
 
-        const sql = "UPDATE usuarios SET senha = ? WHERE matricula = ?";
+        // 1. Tenta atualizar na tabela 'participante' primeiro
+        const sqlParticipante = "UPDATE participante SET senha = ? WHERE matricula = ?";
 
-        db.query(sql, [hash, matricula], (err, result) => {
+        db.query(sqlParticipante, [hash, matricula], (err, resultPart) => {
             if (err) {
                 console.error(err);
                 return res.status(500).json({ success: false, message: "Erro no banco de dados." });
             }
 
-            if (result.affectedRows === 0) {
-                return res.status(404).json({ success: false, message: "Matrícula não encontrada no sistema." });
+            // Se encontrou e atualizou em participante, encerra com sucesso
+            if (resultPart.affectedRows > 0) {
+                return res.json({ success: true, message: "Senha redefinida com sucesso!" });
             }
 
-            return res.json({ success: true, message: "Senha redefinida com sucesso!" });
+            // 2. Se não encontrou em participante, tenta na tabela 'administrador' (organizador)
+            const sqlOrganizador = "UPDATE administrador SET senha = ? WHERE matricula = ?";
+
+            db.query(sqlOrganizador, [hash, matricula], (err, resultOrg) => {
+                if (err) {
+                    console.error(err);
+                    return res.status(500).json({ success: false, message: "Erro no banco de dados." });
+                }
+
+                if (resultOrg.affectedRows === 0) {
+                    return res.status(404).json({ success: false, message: "Matrícula não encontrada no sistema." });
+                }
+
+                return res.json({ success: true, message: "Senha redefinida com sucesso!" });
+            });
         });
 
     } catch (error) {

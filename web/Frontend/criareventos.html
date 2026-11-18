@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Criar Atividade - Portal IFCE Eventos</title>
     <link rel="stylesheet" href="css/criareventos.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
 
@@ -32,11 +33,10 @@
     <main class="principal">
 
         <section class="introducao">
-            <h1>Criar uma nova atividade</h1>
-            <p>Cadastre minicursos, palestras e outras ações do evento.</p>
+            <h1>Criar novo Evento</h1>
         </section>
 
-        <form class="formulario" id="formEvento" enctype="multipart/form-data">
+        <form class="formulario">
 
             <label class="titulo-imagem">Imagem do evento:</label>
 
@@ -45,7 +45,7 @@
                 <label class="area-imagem" for="imagem">
                     <i class="fa-regular fa-camera"></i>
                     <img id="preview" alt="Prévia da imagem">
-                    <input type="file" id="imagem" name="imagem" accept="image/png,image/jpeg,image/webp,image/gif" required>
+                    <input type="file" id="imagem" accept="image/*">
                 </label>
 
                 <div class="campos-principais">
@@ -74,19 +74,19 @@
             <div class="linha tres-colunas">
                 <div class="campo">
                     <label for="data">Data:</label>
-                    <input type="date" id="data"
+                    <input type="text" id="data"
                            placeholder="Ex: 15/08/2026" required>
                 </div>
 
                 <div class="campo">
                     <label for="inicio">Inicia:</label>
-                    <input type="time" id="inicio"
+                    <input type="text" id="inicio"
                            placeholder="Ex: 15:00" required>
                 </div>
 
                 <div class="campo">
                     <label for="finaliza">Finaliza:</label>
-                    <input type="time" id="finaliza"
+                    <input type="text" id="finaliza"
                            placeholder="Ex: 16:20" required>
                 </div>
             </div>
@@ -111,13 +111,18 @@
                           placeholder="Ex: Levem suas roupas caracterizadas, vai ter danças e comidas típicas."
                           required></textarea>
             </div>
-
-            <p class="aviso">
-                Você pode cadastrar várias atividades no mesmo horário.
-            </p>
+            <div class="aviso">
+                <div class="dis">
+                    <input type="checkbox" required green;"></input>
+                </div>
+                <div>
+                    <p> Eventos com atividades internas</p>
+                    <p class="edit">Cadastre diversas atividades</p>
+                </div>
+            </div>
 
             <div class="botoes">
-                <button type="submit">Cadastrar</button>
+                <button type="submit">Criar Evento</button>
                 <button type="reset" class="cancelar">Cancelar</button>
             </div>
 
@@ -156,24 +161,6 @@
         </div>
 
     </footer>
-
-    <script>
-        const imagem = document.getElementById("imagem");
-        const preview = document.getElementById("preview");
-        const icone = document.querySelector(".area-imagem i");
-
-        imagem.addEventListener("change", function () {
-            const arquivo = this.files[0];
-
-            if (arquivo) {
-                preview.src = URL.createObjectURL(arquivo);
-                preview.style.display = "block";
-                icone.style.display = "none";
-            }
-        });
-    </script>
-
-<script src="js/criareventos.js"></script>
-
+    <script src="js/criareventos.js"></script>
 </body>
 </html>

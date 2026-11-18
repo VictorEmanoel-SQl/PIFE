@@ -71,8 +71,9 @@ body {
 .pesquisa button {
     border: none;
     background: transparent;
-    font-size: 25px;
+    font-size: 18px;
     cursor: pointer;
+    color: #17651c;
 }
 
 .perfil {
@@ -81,8 +82,16 @@ body {
     border: none;
     border-radius: 50%;
     background-color: #ffffd8;
-    font-size: 30px;
+    font-size: 20px;
+    color: #17651c;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.perfil:hover {
+    background-color: #f0f0c0;
 }
 
 /* LAYOUT */
@@ -121,10 +130,11 @@ body {
     border-radius: 10px;
 }
 
-.menu a span {
-    font-size: 22px;
+.menu a i {
+    font-size: 20px;
+    width: 24px;
+    text-align: center;
 }
-
 
 .menu a:hover {
     background-color: #edf3c8;
@@ -222,8 +232,11 @@ body {
     border-radius: 50%;
     background-color: #17651c;
     color: white;
-    font-size: 30px;
+    font-size: 20px;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .voltar-topo:hover {
@@ -271,6 +284,88 @@ body {
 .contato,
 .desenvolvedores {
     padding-top: 20px;
+}
+
+.contato p, .desenvolvedores p {
+    margin: 6px 0;
+}
+
+/* MODAL DO PERFIL (Idêntico ao do Organizador) */
+.modal-fundo {
+    display: none;
+    position: fixed;
+    top: 95px;
+    right: 0;
+    width: 100%;
+    height: calc(100vh - 95px);
+    background-color: transparent;
+    z-index: 99999;
+    justify-content: flex-end;
+    align-items: flex-start;
+}
+
+.modal-conteudo {
+    width: 320px;
+    margin-top: 15px;
+    margin-right: 25px;
+    background-color: #ffffff;
+    border: 3px solid #17651c;
+    border-radius: 16px;
+    position: relative;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+}
+
+.fechar-modal {
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    align-self: flex-end;
+    padding: 0 15px;
+    color: #555;
+}
+
+.fechar-modal:hover {
+    color: #000;
+}
+
+.opcao-perfil {
+    background: transparent;
+    border: none;
+    padding: 14px 22px;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: #333;
+    width: 100%;
+    transition: background 0.2s;
+}
+
+.opcao-perfil i {
+    font-size: 18px;
+    width: 20px;
+    text-align: center;
+    color: #17651c;
+}
+
+.opcao-perfil:hover {
+    background-color: #f2f8f2;
+}
+
+.opcao-perfil.sair {
+    border-top: 1px solid #eee;
+    margin-top: 5px;
+    color: #d9534f;
+}
+
+.opcao-perfil.sair i {
+    color: #d9534f;
 }
 
 /* RESPONSIVIDADE */
@@ -378,7 +473,7 @@ body {
         bottom: 20px;
         width: 42px;
         height: 42px;
-        font-size: 25px;
+        font-size: 18px;
     }
 
     .rodape {
@@ -391,58 +486,4 @@ body {
     .desenvolvedores {
         padding-top: 0;
     }
-}
-
-/* CÓDIGO DO MODAL EXATO QUE VOCÊ ENVIOU */
-.modal-fundo {
-    display: none;
-    position: fixed;
-    top: 105px;
-    right: 0;
-    width: 100%;
-    height: calc(100vh - 105px);
-    background-color: transparent;
-    z-index: 99999;
-    justify-content: flex-end;
-    align-items: flex-start;
-}
-
-.modal-conteudo {
-    width: 450px;
-    margin-top: 60px;
-    margin-right: 30px;
-    background-color: #f5f1f1;
-    border: 4px solid #17651c;
-    border-radius: 25px;
-    position: relative;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18);
-    display: flex;
-    flex-direction: column;
-    animation: aparecerPerfil 0.2s ease;
-}
-
-/* Suporte básico para estilizar os botões internos do modal */
-.fechar-modal {
-    background: transparent;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-    align-self: flex-end;
-    padding: 10px 15px;
-}
-
-.opcao-perfil {
-    background: transparent;
-    border: none;
-    padding: 12px 20px;
-    text-align: left;
-    font-size: 16px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.opcao-perfil:hover {
-    background-color: rgba(0,0,0,0.05);
 }
