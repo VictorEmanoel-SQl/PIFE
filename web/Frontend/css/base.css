@@ -1,0 +1,200 @@
+/* ==========================================================================
+   base.css — reset, variáveis e componentes compartilhados
+   Deve ser o primeiro CSS carregado em todas as páginas.
+   ========================================================================== */
+
+:root {
+  --cor-primaria: #176b1d;
+  --cor-primaria-escura: #125218;
+  --cor-primaria-clara: #23852a;
+  --cor-linha: #2d8b31;
+
+  --cor-fundo: #ffffdc;
+  --cor-campo: #d4d4d4;
+  --cor-campo-foco: #eeeeee;
+
+  --cor-texto: #111111;
+  --cor-texto-secundario: #5f6368;
+  --cor-placeholder: #595959;
+  --cor-branca: #ffffff;
+
+  --cor-footer-texto: #d5e5d6;
+  --cor-footer-bottom: #bdd2bf;
+
+  --raio-padrao: 12px;
+  --transicao-padrao: 200ms ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+:where(a, button, input, textarea, select):focus-visible {
+  outline: 3px solid #0b4d10;
+  outline-offset: 3px;
+}
+
+/* ---------- Skeleton loading ---------- */
+@keyframes skeleton-pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+.skeleton-card {
+  display: flex;
+  gap: 16px;
+  background: #f1f1e6;
+  border: 1px solid #e4e4d4;
+  border-radius: var(--raio-padrao);
+  padding: 14px;
+  margin-bottom: 16px;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-img {
+  width: 120px;
+  height: 110px;
+  flex: none;
+  border-radius: 8px;
+  background: #dcdcc9;
+}
+
+.skeleton-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: #dcdcc9;
+}
+
+.skeleton-title {
+  height: 18px;
+  width: 55%;
+}
+
+.skeleton-sub {
+  width: 85%;
+}
+
+.skeleton-sub:last-child {
+  width: 60%;
+}
+
+/* ---------- Feedback de ações ---------- */
+.card-pendente {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px dashed var(--cor-linha);
+  border-radius: var(--raio-padrao);
+  background: rgba(23, 107, 29, 0.06);
+  color: var(--cor-primaria-escura);
+  font-size: 14px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid rgba(23, 107, 29, 0.25);
+  border-top-color: var(--cor-primaria);
+  border-radius: 50%;
+  animation: spinner-girar 0.8s linear infinite;
+}
+
+@keyframes spinner-girar {
+  to { transform: rotate(360deg); }
+}
+
+.btn-recarregar {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.btn-bounce:active {
+  transform: scale(0.96);
+  transition: transform 0.1s;
+}
+
+/* ---------- Paginação ---------- */
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.paginacao button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.paginacao span {
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skeleton-card,
+  .spinner { animation: none; }
+  .btn-bounce:active { transform: none; }
+}
