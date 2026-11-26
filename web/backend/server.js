@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 require("dotenv").config();
 
 const crypto = require("crypto");
@@ -67,3 +68,26 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor rodando na porta ${PORT}`);
 });
+=======
+const express = require('express');
+const path = require('path');
+const app = express();
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+app.use(express.static(path.join(__dirname, '../Frontend')));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+const controller = require('./controller');
+app.use('/', controller);
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '../Frontend/login.html'));
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Servidor rodando na porta ${PORT}`);
+});
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06

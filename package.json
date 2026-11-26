@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "name": "projeto-lds",
   "version": "1.0.0",
   "description": "",
@@ -20,5 +21,16 @@
     "multer": "^2.5.0",
     "mysql2": "^3.24.6",
     "compression": "^1.7.5"
+=======
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mssql": "^12.7.0",
+    "multer": "^2.5.0",
+    "mysql": "^2.18.1",
+    "mysql2": "^3.23.2"
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
   }
 }

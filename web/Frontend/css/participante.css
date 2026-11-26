@@ -1,3 +1,13 @@
+<<<<<<< HEAD
+=======
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 /* BODY */
 body {
     min-height: 100vh;

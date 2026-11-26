@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ==========================================
 # Node.js — dependências
 # ==========================================
@@ -56,3 +57,14 @@ desktop.ini
 # Arquivos locais / temporários deste projeto
 # ==========================================
 RELATORIO_OTIMIZACAO_PERFORMANCE.txt
+=======
+node_modules/
+.env
+.vscode/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06

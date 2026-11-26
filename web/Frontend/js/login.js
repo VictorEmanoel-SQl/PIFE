@@ -14,10 +14,17 @@ mostrarSenha.addEventListener('click', function() {
     }
 });
 
+<<<<<<< HEAD
 const botao = document.getElementById('recuperacao-link');
 botao.onclick = function() {
     window.location.href = 'redefinirsenha.html';
 }
+=======
+  const botao = document.getElementById('recuperacao-link');
+  botao.onclick = function() {
+    window.location.href = 'redefinirsenha.html';
+  }
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 
 async function fazerLogin() {
     if (matricula.value === '' || senha.value === '') {
@@ -25,6 +32,7 @@ async function fazerLogin() {
         return;
     }
 
+<<<<<<< HEAD
     // Desabilita botão durante a requisição (evita cliques duplicados)
     const btnOriginalText = enviar.textContent;
     enviar.disabled = true;
@@ -37,12 +45,20 @@ async function fazerLogin() {
         const response = await fetch('/login', {
             method: 'POST',
             credentials: 'include', // ENVIA O COOKIE DE SESSÃO
+=======
+    
+
+    try {
+        const response = await fetch('/login', {
+            method: 'POST',
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
                 matricula: matricula.value,
                 senha: senha.value
+<<<<<<< HEAD
             }),
             signal: controller.signal,
         });
@@ -56,11 +72,23 @@ async function fazerLogin() {
             localStorage.setItem("tipoUsuario", resultado.tipo);
             localStorage.setItem("matricula", resultado.matricula);
             localStorage.setItem("matriculaLogada", resultado.matricula); // chave que o auth-guard espera
+=======
+            })
+        });
+
+        const resultado = await response.json();
+
+        if (response.ok && resultado.success) {
+            // Salva o tipo e dados úteis no navegador se precisar usar na dashboard
+            localStorage.setItem("tipoUsuario", resultado.tipo);
+            
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
             window.location.href = resultado.redirectTo;
         } else {
             alert("Erro: " + (resultado.message || "Falha ao realizar login"));
         }
     } catch (error) {
+<<<<<<< HEAD
         if (error.name === 'AbortError') {
             alert("O login demorou demais para responder. Tente novamente.");
         } else {
@@ -82,6 +110,13 @@ if (formLogin) {
     });
 }
 
+=======
+        console.error("Erro na requisição:", error);
+        alert("Erro ao conectar com o servidor.");
+    }
+}
+
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 enviar.addEventListener('click', function(event) {
     event.preventDefault();
     fazerLogin();

@@ -1,4 +1,17 @@
 /* =========================
+<<<<<<< HEAD
+=======
+   RESET
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* =========================
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
    BODY
 ========================= */
 
@@ -83,7 +96,11 @@ body {
             rgba(0, 100, 35, 0.72),
             rgba(0, 100, 35, 0.72)
         ),
+<<<<<<< HEAD
      url("../assets/fundo.png");
+=======
+     url("assets/fundo.png");
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

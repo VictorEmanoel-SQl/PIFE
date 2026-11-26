@@ -1,3 +1,13 @@
+<<<<<<< HEAD
+=======
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 /* BODY */
 body {
     min-height: 100vh;
@@ -143,7 +153,11 @@ body {
 }
 
 .btn-icone { 
+<<<<<<< HEAD
     background-image: url("../assets/icons/plus.svg");
+=======
+    background-image: url("assets/icons/plus.svg");
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
     background-repeat: no-repeat; 
     }
 
@@ -252,6 +266,7 @@ body {
 .desenvolvedores {
     padding-top: 20px;
 }
+<<<<<<< HEAD
 /* LISTA DE EVENTOS */
 .lista-eventos {
     display: grid;
@@ -291,6 +306,8 @@ body {
     margin: 3px 0;
     color: #333;
 }
+=======
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 
 /* RESPONSIVIDADE */
 @media (max-width: 850px) {

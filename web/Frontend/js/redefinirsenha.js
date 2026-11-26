@@ -1,11 +1,19 @@
 console.log("senhareset.js carregado com sucesso!");
 
+<<<<<<< HEAD
 // Restringe a entrada de matrícula apenas para números (8 a 14 dígitos)
+=======
+// Restringe a entrada de matrícula apenas para números (máximo 20 dígitos)
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 document.addEventListener('DOMContentLoaded', () => {
     const inputMatricula = document.getElementById('matricula');
     if (inputMatricula) {
         inputMatricula.addEventListener('input', (e) => {
+<<<<<<< HEAD
             e.target.value = e.target.value.replace(/\D/g, "").slice(0, 14);
+=======
+            e.target.value = e.target.value.replace(/\D/g, "").slice(0, 8);
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
         });
     }
 });
@@ -58,8 +66,13 @@ async function salvarSenha(event) {
     const novaSenha = inputNova.value;
     const confirmarSenha = inputConfirmar.value;
 
+<<<<<<< HEAD
     if (!/^\d{8,14}$/.test(matricula)) {
         alert("ERRO: A matrícula deve conter entre 8 e 14 dígitos numéricos.");
+=======
+    if (matricula.length !== 8 || !/^\d{8}$/.test(matricula)) {
+        alert("ERRO: A matrícula deve conter exatamente 8 dígitos numéricos.");
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
         return;
     }
 
@@ -87,6 +100,7 @@ async function salvarSenha(event) {
         return;
     }
 
+<<<<<<< HEAD
     const botao = document.querySelector('.btn-salvar');
     const textoOriginal = botao ? botao.textContent : 'Salvar';
     if (botao) {
@@ -97,6 +111,8 @@ async function salvarSenha(event) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
 
+=======
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
     try {
         const response = await fetch('/reset-senha', {
             method: 'POST',
@@ -106,8 +122,12 @@ async function salvarSenha(event) {
             body: JSON.stringify({
                 matricula: matricula,
                 novaSenha: novaSenha
+<<<<<<< HEAD
             }),
             signal: controller.signal
+=======
+            })
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
         });
 
         const resultado = await response.json();
@@ -119,6 +139,7 @@ async function salvarSenha(event) {
             alert("Erro: " + (resultado.message || "Não foi possível redefinir a senha."));
         }
     } catch (error) {
+<<<<<<< HEAD
         if (error.name === 'AbortError') {
             alert("A operação demorou demais. Tente novamente.");
         } else {
@@ -131,6 +152,10 @@ async function salvarSenha(event) {
             botao.disabled = false;
             botao.textContent = textoOriginal;
         }
+=======
+        console.error("Erro na requisição:", error);
+        alert("Erro de comunicação com o servidor.");
+>>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
     }
 }
 
