@@ -27,10 +27,9 @@ const caminhoUploads = path.join(__dirname, "../uploads");
 
 const opcoesEstaticos = {
   etag: true,
-  maxAge: "30d", // cache do navegador para imagens/CSS/JS versionáveis
+  maxAge: "30d", // mantém cache longo apenas para imagens/fontes em assets e uploads
   setHeaders(res, filePath) {
-    // HTML muda com frequência: nunca deve ficar 30 dias em cache.
-    if (filePath.endsWith(".html")) {
+    if (/\.(html|css|js)$/i.test(filePath)) {
       res.setHeader("Cache-Control", "no-cache");
     }
   },

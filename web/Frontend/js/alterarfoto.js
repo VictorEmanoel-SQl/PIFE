@@ -105,6 +105,16 @@ async function salvarFoto(event) {
   }
 }
 
+    const tipo = localStorage.getItem("tipoUsuario");
+    const destinoPadrao = tipo === "organizador" || tipo === "admin" ? "organizador.html" : "participante.html";
+    const paginaOrigem = localStorage.getItem("paginaOrigem") || destinoPadrao;
+
+    await Popup.success(resultado.message || "Foto de perfil alterada com sucesso!", {
+      titulo: "Foto atualizada!",
+      okText: "Voltar ao Painel",
+      redirectTo: paginaOrigem,
+    });
+
 function voltarInicio() {
   // Retorna exatamente para a conta de origem, nunca para o login.
   const paginaOrigem = localStorage.getItem("paginaOrigem") || "participante.html";

@@ -292,7 +292,7 @@ router.post("/alterar-foto", exigirLogin, upload.single("foto"), (req, res) => {
 
 router.get("/perfil", exigirLogin, async (req, res) => {
   const { matricula, tipo } = req.session.usuario;
-  const tabela = tipo === "organizador" ? "administrador" : "participante";
+  const tabela = tipo === "organizador" || tipo === "admin" ? "administrador" : "participante";
 
   try {
     const results = await queryWithTimeout(

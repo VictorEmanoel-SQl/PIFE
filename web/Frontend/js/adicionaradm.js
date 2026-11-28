@@ -44,8 +44,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const response = await fetch("/administradores", {
+            const response = await fetch("/administradores", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nome,
@@ -60,11 +61,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const resultado = await response.json();
 
       if (response.ok && resultado.success) {
-        await Popup.alert(resultado.message, { titulo: "Sucesso" });
-        form.reset();
-        window.location.href = "adicionaradm.html";
+        await Popup.success(resultado.message, {
+          titulo: "Administrador cadastrado!",
+          okText: "Voltar ao Painel",
+          redirectTo: "organizador.html",
+        });
       } else {
-        await Popup.alert("Erro: " + (resultado.message || "Não foi possível cadastrar o administrador."), { titulo: "Erro" });
+        await Popup.error(resultado.message || "Não foi possível cadastrar o administrador.");
       }
     } catch (error) {
       console.error("Erro na requisição:", error);

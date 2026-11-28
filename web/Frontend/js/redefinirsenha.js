@@ -134,6 +134,27 @@ async function salvarSenha(event) {
     }
 }
 
+function obterDestinoRetorno() {
+    const logado = localStorage.getItem("matriculaLogada") || localStorage.getItem("matricula");
+    const origem = localStorage.getItem("paginaOrigem");
+    if (logado && origem) return origem;
+    return "login.html";
+}
+
+// Dentro de salvarSenha(), no if (response.ok && resultado.success):
+if (response.ok && resultado.success) {
+    const destino = obterDestinoRetorno();
+    await Popup.success(resultado.message, {
+        titulo: "Senha atualizada!",
+        okText: destino === "login.html" ? "Ir para o Login" : "Voltar ao Painel",
+        redirectTo: destino,
+    });
+    return;
+} else {
+    await Popup.error(resultado.message || "Não foi possível redefinir a senha.");
+}
+
+// E no final do arquivo:
 function voltarInicio() {
-    window.location.href = 'login.html';
+    window.location.href = obterDestinoRetorno();
 }
