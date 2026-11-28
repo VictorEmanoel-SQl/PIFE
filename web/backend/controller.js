@@ -1,11 +1,10 @@
-<<<<<<< HEAD
 const express = require("express");
 const fs = require("fs");
 const router = express.Router();
 
 const db = require("./node_connectionBD");
 const { upload } = require("./upload");
-const { exigirLogin, exigirOrganizador } = require("./auth");
+const { exigirLogin, exigirOrganizador, exigirAdmin } = require("./auth");
 const { cacheEventos } = require("./utils/cache");
 const { clausulaBusca, PAGINACAO } = require("./utils/consultas");
 const { autenticar, gerarHash } = require("./services/autenticacao");
@@ -34,21 +33,10 @@ function enviarErro(res, status, mensagem, erro = null) {
   if (erro) console.error(mensagem, erro);
   return res.status(status).json({ success: false, message: mensagem });
 }
-=======
-const express = require('express');
-const bcrypt = require('bcrypt');
-const multer = require('multer');
-const fs = require('fs');
-const router = express.Router();
-
-const db = require('./node_connectionBD');
-const { upload } = require('./upload');
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 
 // ==========================
 // CADASTRO DE PARTICIPANTE
 // ==========================
-<<<<<<< HEAD
 router.post("/cadastrar-participante", async (req, res) => {
   const { nome, email, senha, matricula, data_nascimento } = req.body;
 
@@ -108,44 +96,11 @@ router.post("/cadastrar-participante", async (req, res) => {
       .status(500)
       .json({ success: false, message: "Erro interno no servidor" });
   }
-=======
-router.post('/cadastrar-participante', async (req, res) => {
-    const { nome, email, senha, matricula, data_nascimento } = req.body;
-
-    if (!nome || !email || !senha || !matricula || !data_nascimento) {
-        return res.status(400).json({ success: false, message: "Preencha todos os campos" });
-    }
-
-    try {
-        const hash = await bcrypt.hash(senha, 10);
-        const sql = "INSERT INTO participante (nome, email, senha, matricula, data_nascimento) VALUES (?, ?, ?, ?, ?)";
-        
-        db.query(sql, [nome, email, hash, matricula, data_nascimento], (err, result) => {
-            if (err) {
-                console.error(err);
-                if (err.code === 'ER_DUP_ENTRY') {
-                    if (err.sqlMessage && err.sqlMessage.includes('matricula')) {
-                        return res.status(409).json({ success: false, message: "Esta matrícula já está registada." });
-                    }
-                    if (err.sqlMessage && err.sqlMessage.includes('email')) {
-                        return res.status(409).json({ success: false, message: "Este email já está registado." });
-                    }
-                }
-                return res.status(500).json({ success: false, message: "Erro na base de dados ao registar." });
-            }
-            return res.status(201).json({ success: true, message: "Cadastro de participante realizado com sucesso!" });
-        });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ success: false, message: "Erro interno no servidor" });
-    }
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 });
 
 // ==========================
 // CADASTRO DE ORGANIZADOR
 // ==========================
-<<<<<<< HEAD
 router.post("/cadastrar-organizador", async (req, res) => {
   const { nome, email, senha, matricula, data_nascimento } = req.body;
 
@@ -256,7 +211,7 @@ router.post("/logout", (req, res) => {
 });
 
 router.post("/alterar-foto", exigirLogin, upload.single("foto"), (req, res) => {
-  const matricula = req.session.usuario.matricula; 
+  const matricula = req.session.usuario.matricula;
 
   function removerNovaImagem() {
     if (req.file) {
@@ -368,107 +323,11 @@ router.get("/perfil", exigirLogin, async (req, res) => {
   } catch (error) {
     return enviarErro(res, 500, "Erro ao carregar o perfil", error);
   }
-=======
-router.post('/cadastrar-organizador', async (req, res) => {
-    const { nome, email, senha, matricula, data_nascimento } = req.body;
-
-    if (!nome || !email || !senha || !matricula || !data_nascimento) {
-        return res.status(400).json({ success: false, message: "Preencha todos os campos" });
-    }
-
-    try {
-        const hash = await bcrypt.hash(senha, 10);
-        const sql = "INSERT INTO administrador (nome, email, senha, matricula, data_nascimento) VALUES (?, ?, ?, ?, ?)";
-        
-        db.query(sql, [nome, email, hash, matricula, data_nascimento], (err, result) => {
-            if (err) {
-                console.error(err);
-                if (err.code === 'ER_DUP_ENTRY') {
-                    if (err.sqlMessage && err.sqlMessage.includes('matricula')) {
-                        return res.status(409).json({ success: false, message: "Esta matrícula SIAPE já está registada." });
-                    }
-                    if (err.sqlMessage && err.sqlMessage.includes('email')) {
-                        return res.status(409).json({ success: false, message: "Este email já está registado." });
-                    }
-                }
-                return res.status(500).json({ success: false, message: "Erro na base de dados ao registar." });
-            }
-            return res.status(201).json({ success: true, message: "Cadastro de organizador realizado com sucesso!" });
-        });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ success: false, message: "Erro interno no servidor" });
-    }
-});
-
-// ==========================
-// LOGIN UNIFICADO (Consulta ambas as tabelas)
-// ==========================
-router.post('/login', async (req, res) => {
-    const { matricula, senha } = req.body;
-
-    if (!matricula || !senha) {
-        return res.status(400).json({ success: false, message: "Preencha todos os campos" });
-    }
-
-    try {
-        // Tenta buscar na tabela 'participante'
-        const sqlParticipante = "SELECT * FROM participante WHERE matricula = ?";
-        
-        db.query(sqlParticipante, [matricula], async (err, resultsPart) => {
-            if (err) {
-                console.error(err);
-                return res.status(500).json({ success: false, message: "Erro no banco de dados" });
-            }
-
-            if (resultsPart.length > 0) {
-                const user = resultsPart[0];
-                const senhaValida = await bcrypt.compare(senha, user.senha);
-                if (senhaValida) {
-                    return res.json({ 
-                        success: true, 
-                        tipo: 'participante', 
-                        redirectTo: "/participante.html" 
-                    });
-                } else {
-                    return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
-                }
-            }
-
-            // Se não encontrou em participante, busca na tabela 'administrador' (organizador)
-            const sqlOrganizador = "SELECT * FROM administrador WHERE matricula = ?";
-            db.query(sqlOrganizador, [matricula], async (err, resultsOrg) => {
-                if (err) {
-                    console.error(err);
-                    return res.status(500).json({ success: false, message: "Erro no banco de dados" });
-                }
-
-                if (resultsOrg.length === 0) {
-                    return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
-                }
-
-                const user = resultsOrg[0];
-                const senhaValida = await bcrypt.compare(senha, user.senha);
-
-                if (senhaValida) {
-                    return res.json({ success: true, tipo: 'organizador', redirectTo: "/organizador.html" });
-                } else {
-                    return res.status(401).json({ success: false, message: "Usuário ou senha incorretos" });
-                }
-            });
-        });
-
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ success: false, message: "Erro interno no servidor" });
-    }
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 });
 
 // ==========================
 // CADASTRO DE EVENTO COM IMAGEM
 // ==========================
-<<<<<<< HEAD
 router.post("/eventos", exigirOrganizador, upload.single("imagem"), (req, res) => {
   const {
     titulo,
@@ -528,60 +387,6 @@ router.post("/eventos", exigirOrganizador, upload.single("imagem"), (req, res) =
   const imagem_evento = `/uploads/${req.file.filename}`;
 
   const sql = `
-=======
-router.post('/eventos', upload.single('imagem'), (req, res) => {
-    const {
-        titulo,
-        categoria,
-        organizador,
-        data_evento,
-        hora_inicio,
-        hora_fim,
-        local_eventos,
-        numero_vagas,
-        descricao
-    } = req.body;
-
-    function removerImagem() {
-        if (req.file) {
-            fs.unlink(req.file.path, (erro) => {
-                if (erro) console.error('Erro ao remover imagem:', erro);
-            });
-        }
-    }
-
-    if (!req.file) {
-        return res.status(400).json({
-            success: false,
-            message: 'Envie a imagem do evento.'
-        });
-    }
-
-    const campos = [
-        titulo, categoria, organizador, data_evento,
-        hora_inicio, hora_fim, local_eventos,
-        numero_vagas, descricao
-    ];
-
-    const vagas = Number(numero_vagas);
-
-    if (
-        campos.some(valor => !String(valor ?? '').trim()) ||
-        !Number.isInteger(vagas) ||
-        vagas < 1
-    ) {
-        removerImagem();
-
-        return res.status(400).json({
-            success: false,
-            message: 'Preencha todos os campos e informe vagas como inteiro positivo.'
-        });
-    }
-
-    const imagem_evento = `/uploads/${req.file.filename}`;
-
-    const sql = `
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
         INSERT INTO eventos (
             titulo, imagem_evento, categoria, organizador,
             data_evento, hora_inicio, hora_fim,
@@ -590,7 +395,6 @@ router.post('/eventos', upload.single('imagem'), (req, res) => {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-<<<<<<< HEAD
   const valores = [
     titulo,
     imagem_evento,
@@ -625,38 +429,11 @@ router.post('/eventos', upload.single('imagem'), (req, res) => {
       imagem_evento,
     });
   });
-=======
-    const valores = [
-        titulo, imagem_evento, categoria, organizador,
-        data_evento, hora_inicio, hora_fim,
-        local_eventos, vagas, descricao
-    ];
-
-    db.query(sql, valores, (err, result) => {
-        if (err) {
-            console.error(err);
-            removerImagem();
-
-            return res.status(500).json({
-                success: false,
-                message: 'Erro ao salvar o evento no banco.'
-            });
-        }
-
-        return res.status(201).json({
-            success: true,
-            message: 'Evento cadastrado com sucesso!',
-            id: result.insertId,
-            imagem_evento
-        });
-    });
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 });
 
 // ==========================
 // CADASTRO DE ATIVIDADE VINCULADA A UM EVENTO
 // ==========================
-<<<<<<< HEAD
 router.post("/atividades", exigirOrganizador, (req, res) => {
   const {
     evento_id,
@@ -699,32 +476,6 @@ router.post("/atividades", exigirOrganizador, (req, res) => {
   }
 
   const sql = `
-=======
-router.post('/atividades', (req, res) => {
-    const {
-        evento_id,
-        titulo,
-        categoria,
-        organizador,
-        data_atividade,
-        hora_inicio,
-        hora_fim,
-        local_atividade,
-        numero_vagas,
-        descricao
-    } = req.body;
-
-    if (!evento_id || !titulo || !categoria || !organizador || !data_atividade || !hora_inicio || !hora_fim || !local_atividade || !numero_vagas || !descricao) {
-        return res.status(400).json({ success: false, message: 'Preencha todos os campos da atividade.' });
-    }
-
-    const vagas = Number(numero_vagas);
-    if (!Number.isInteger(vagas) || vagas < 1) {
-        return res.status(400).json({ success: false, message: 'Informe um número de vagas válido.' });
-    }
-
-    const sql = `
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
         INSERT INTO atividades (
             evento_id, titulo, categoria, organizador,
             data_atividade, hora_inicio, hora_fim,
@@ -733,7 +484,6 @@ router.post('/atividades', (req, res) => {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-<<<<<<< HEAD
   const valores = [
     evento_id,
     titulo,
@@ -810,52 +560,10 @@ router.get("/eventos", async (req, res) => {
 
     const sqlCount = `SELECT COUNT(*) AS total FROM eventos WHERE 1=1${filtro.sql}`;
     const sqlData = `
-=======
-    const valores = [
-        evento_id, titulo, categoria, organizador,
-        data_atividade, hora_inicio, hora_fim,
-        local_atividade, vagas, descricao
-    ];
-
-    db.query(sql, valores, (err, result) => {
-        if (err) {
-            console.error(err);
-            return res.status(500).json({ success: false, message: 'Erro ao salvar a atividade no banco.' });
-        }
-
-        return res.status(201).json({
-            success: true,
-            message: 'Atividade cadastrada com sucesso!',
-            id: result.insertId
-        });
-    });
-});
-
-// Listar atividades de um evento específico
-router.get('/eventos/:id/atividades', (req, res) => {
-    const eventoId = req.params.id;
-    const sql = 'SELECT * FROM atividades WHERE evento_id = ? ORDER BY data_atividade, hora_inicio';
-
-    db.query(sql, [eventoId], (err, rows) => {
-        if (err) {
-            console.error(err);
-            return res.status(500).json({ success: false, message: 'Erro ao buscar atividades.' });
-        }
-        return res.json({ success: true, atividades: rows });
-    });
-});
-
-// ==========================
-// LISTAGEM DE EVENTOS
-// ==========================
-router.get('/eventos', (req, res) => {
-    const sql = `
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
         SELECT id, titulo, imagem_evento, categoria, organizador,
                data_evento, hora_inicio, hora_fim,
                local_eventos, numero_vagas, descricao
         FROM eventos
-<<<<<<< HEAD
         WHERE 1=1${filtro.sql}
         ORDER BY data_evento DESC, hora_inicio DESC
         LIMIT ? OFFSET ?
@@ -887,32 +595,11 @@ router.get('/eventos', (req, res) => {
   } catch (error) {
     return enviarErro(res, 500, "Erro ao buscar eventos", error);
   }
-=======
-        ORDER BY data_evento DESC, hora_inicio DESC
-    `;
-
-    db.query(sql, (err, rows) => {
-        if (err) {
-            console.error(err);
-
-            return res.status(500).json({
-                success: false,
-                message: 'Erro ao buscar eventos.'
-            });
-        }
-
-        return res.json({
-            success: true,
-            eventos: rows
-        });
-    });
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 });
 
 // ==========================
 // REDEFINIÇÃO DE SENHA (Sequencial)
 // ==========================
-<<<<<<< HEAD
 router.post("/reset-senha", async (req, res) => {
   const { matricula, novaSenha } = req.body;
 
@@ -980,77 +667,151 @@ router.post("/reset-senha", async (req, res) => {
   }
 });
 
+// ==========================
+// ADMINISTRADORES (apenas admin)
+// ==========================
+
+// Listar administradores
+router.get("/administradores", exigirAdmin, async (req, res) => {
+  try {
+    const sql = `
+      SELECT id, nome, email, matricula, nivel, criado_em
+      FROM administrador
+      ORDER BY nivel DESC, nome ASC
+    `;
+    db.query(sql, (err, rows) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, message: "Erro ao listar administradores." });
+      }
+      return res.json({ success: true, administradores: rows });
+    });
+  } catch (error) {
+    return enviarErro(res, 500, "Erro ao listar administradores", error);
+  }
+});
+
+// Cadastrar novo administrador ou promover organizador para admin
+router.post("/administradores", exigirAdmin, async (req, res) => {
+  const { nome, email, senha, matricula, data_nascimento, nivel } = req.body;
+
+  if (!nome || !email || !senha || !matricula || !data_nascimento) {
+    return res.status(400).json({ success: false, message: "Preencha todos os campos." });
+  }
+
+  const nivelValido = nivel === "admin" ? "admin" : "organizador";
+
+  try {
+    const hash = await gerarHash(senha);
+    const sql = `
+      INSERT INTO administrador (nome, email, senha, matricula, data_nascimento, nivel)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `;
+    db.query(
+      sql,
+      [nome, email, hash, matricula, data_nascimento, nivelValido],
+      (err, result) => {
+        if (err) {
+          console.error(err);
+          if (err.code === "ER_DUP_ENTRY") {
+            if (err.sqlMessage && err.sqlMessage.includes("matricula")) {
+              return res.status(409).json({ success: false, message: "Esta matrícula já está cadastrada." });
+            }
+            if (err.sqlMessage && err.sqlMessage.includes("email")) {
+              return res.status(409).json({ success: false, message: "Este email já está cadastrado." });
+            }
+          }
+          return res.status(500).json({ success: false, message: "Erro ao cadastrar administrador." });
+        }
+        return res.status(201).json({
+          success: true,
+          message: "Administrador cadastrado com sucesso!",
+          id: result.insertId,
+        });
+      },
+    );
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "Erro interno no servidor." });
+  }
+});
+
+// Promover um organizador existente para admin
+router.patch("/administradores/:id/promover", exigirAdmin, async (req, res) => {
+  const adminId = req.params.id;
+
+  try {
+    const sql = "UPDATE administrador SET nivel = 'admin' WHERE id = ? AND nivel = 'organizador'";
+    db.query(sql, [adminId], (err, result) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, message: "Erro ao promover administrador." });
+      }
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ success: false, message: "Organizador não encontrado ou já é admin." });
+      }
+      return res.json({ success: true, message: "Organizador promovido a administrador com sucesso!" });
+    });
+  } catch (error) {
+    return enviarErro(res, 500, "Erro ao promover administrador", error);
+  }
+});
+
+// ==========================
+// EXCLUIR EVENTO (apenas admin)
+// ==========================
+router.delete("/eventos/:id", exigirAdmin, (req, res) => {
+  const eventoId = req.params.id;
+
+  // Verifica se o evento existe
+  db.query("SELECT id FROM eventos WHERE id = ?", [eventoId], (err, rows) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ success: false, message: "Erro ao buscar evento." });
+    }
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: "Evento não encontrado." });
+    }
+
+    // Exclui o evento (atividades são excluídas em cascata via FK)
+    db.query("DELETE FROM eventos WHERE id = ?", [eventoId], (err2, result) => {
+      if (err2) {
+        console.error(err2);
+        return res.status(500).json({ success: false, message: "Erro ao excluir evento." });
+      }
+
+      cacheEventos.invalidarPrefixo("eventos:");
+      return res.json({ success: true, message: "Evento excluído com sucesso!" });
+    });
+  });
+});
+
+// ==========================
+// EXCLUIR ATIVIDADE (apenas admin)
+// ==========================
+router.delete("/atividades/:id", exigirAdmin, (req, res) => {
+  const atividadeId = req.params.id;
+
+  db.query("SELECT id FROM atividades WHERE id = ?", [atividadeId], (err, rows) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ success: false, message: "Erro ao buscar atividade." });
+    }
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: "Atividade não encontrada." });
+    }
+
+    db.query("DELETE FROM atividades WHERE id = ?", [atividadeId], (err2, result) => {
+      if (err2) {
+        console.error(err2);
+        return res.status(500).json({ success: false, message: "Erro ao excluir atividade." });
+      }
+      return res.json({ success: true, message: "Atividade excluída com sucesso!" });
+    });
+  });
+});
+
 // Os erros são tratados pelo middleware padronizado em middlewares/erros.js,
 // registrado por último em server.js.
 
 module.exports = router;
-=======
-router.post('/reset-senha', async (req, res) => {
-    const { matricula, novaSenha } = req.body;
-
-    if (!matricula || !novaSenha) {
-        return res.status(400).json({ success: false, message: "Preencha todos os campos." });
-    }
-
-    try {
-        const hash = await bcrypt.hash(novaSenha, 10);
-
-        // 1. Tenta atualizar na tabela 'participante' primeiro
-        const sqlParticipante = "UPDATE participante SET senha = ? WHERE matricula = ?";
-
-        db.query(sqlParticipante, [hash, matricula], (err, resultPart) => {
-            if (err) {
-                console.error(err);
-                return res.status(500).json({ success: false, message: "Erro no banco de dados." });
-            }
-
-            // Se encontrou e atualizou em participante, encerra com sucesso
-            if (resultPart.affectedRows > 0) {
-                return res.json({ success: true, message: "Senha redefinida com sucesso!" });
-            }
-
-            // 2. Se não encontrou em participante, tenta na tabela 'administrador' (organizador)
-            const sqlOrganizador = "UPDATE administrador SET senha = ? WHERE matricula = ?";
-
-            db.query(sqlOrganizador, [hash, matricula], (err, resultOrg) => {
-                if (err) {
-                    console.error(err);
-                    return res.status(500).json({ success: false, message: "Erro no banco de dados." });
-                }
-
-                if (resultOrg.affectedRows === 0) {
-                    return res.status(404).json({ success: false, message: "Matrícula não encontrada no sistema." });
-                }
-
-                return res.json({ success: true, message: "Senha redefinida com sucesso!" });
-            });
-        });
-
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ success: false, message: "Erro interno no servidor." });
-    }
-});
-
-router.use((err, req, res, next) => {
-    if (err instanceof multer.MulterError) {
-        return res.status(400).json({
-            success: false,
-            message: err.code === 'LIMIT_FILE_SIZE'
-                ? 'A imagem deve ter no máximo 5 MB.'
-                : 'Erro no upload: ' + err.message
-        });
-    }
-
-    if (err.code === 'FORMATO_IMAGEM_INVALIDO') {
-        return res.status(400).json({
-            success: false,
-            message: err.message
-        });
-    }
-
-    return next(err);
-});
-
-module.exports = router;
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06

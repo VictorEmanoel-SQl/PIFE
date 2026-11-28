@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS participante (
 );
 
 -- Tabela de organizadores / administradores (professores)
+-- nivel: 'organizador' (padrão) ou 'admin' (privilégios ampliados)
 CREATE TABLE IF NOT EXISTS administrador (
   id INT AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(150) NOT NULL,
@@ -29,9 +30,28 @@ CREATE TABLE IF NOT EXISTS administrador (
   matricula VARCHAR(20) NOT NULL UNIQUE,
   data_nascimento DATE NOT NULL,
   foto_perfil VARCHAR(255) DEFAULT NULL,
+  nivel ENUM('organizador', 'admin') NOT NULL DEFAULT 'organizador',
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_matricula (matricula),
-  INDEX idx_email (email)
+  INDEX idx_email (email),
+  INDEX idx_nivel (nivel)
+);
+
+-- Permissões de administrador sobre eventos específicos.
+-- Um admin pode ser vinculado a eventos que tem autorização para
+-- aprovar, editar ou excluir.
+CREATE TABLE IF NOT EXISTS admin_evento_permissao (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  admin_id INT NOT NULL,
+  evento_id INT NOT NULL,
+  pode_apagar BOOLEAN NOT NULL DEFAULT FALSE,
+  pode_editar BOOLEAN NOT NULL DEFAULT TRUE,
+  concedido_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (admin_id) REFERENCES administrador(id) ON DELETE CASCADE,
+  FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE CASCADE,
+  UNIQUE KEY uk_admin_evento (admin_id, evento_id),
+  INDEX idx_admin_id (admin_id),
+  INDEX idx_evento_id (evento_id)
 );
 
 -- Tabela de eventos

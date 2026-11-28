@@ -1,64 +1,4 @@
 /* =========================
-<<<<<<< HEAD
-=======
-   VARIÁVEIS
-========================= */
-
-:root {
-    --cor-primaria: #176b1d;
-    --cor-primaria-escura: #125218;
-    --cor-primaria-clara: #23852a;
-    --cor-linha: #2d8b31;
-
-    --cor-fundo: #ffffdc;
-    --cor-campo: #d4d4d4;
-    --cor-campo-foco: #eeeeee;
-
-    --cor-texto: #111111;
-    --cor-texto-secundario: #5f6368;
-    --cor-placeholder: #595959;
-    --cor-branca: #ffffff;
-
-    --cor-footer-texto: #d5e5d6;
-    --cor-footer-bottom: #bdd2bf;
-
-    --raio-padrao: 12px;
-    --transicao-padrao: 200ms ease;
-}
-
-
-/* =========================
-   RESET
-========================= */
-
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-}
-
-img,
-picture,
-svg {
-    display: block;
-    max-width: 100%;
-}
-
-button,
-input,
-textarea,
-select {
-    font: inherit;
-}
-
-
-/* =========================
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
    CONFIGURAÇÕES GERAIS
 ========================= */
 
@@ -71,15 +11,6 @@ body {
     color: var(--cor-texto);
 }
 
-<<<<<<< HEAD
-=======
-:where(a, button, input, textarea, select):focus-visible {
-    outline: 3px solid #0b4d10;
-    outline-offset: 3px;
-}
-
-
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06
 /* =========================
    PÁGINA PRINCIPAL
 ========================= */

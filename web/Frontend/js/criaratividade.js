@@ -1,10 +1,10 @@
-<<<<<<< HEAD
 // ============================================================================
 // criaratividade.js — cadastro de atividade vinculada a um evento
-// Preview, validação, optimistic UI com rollback e timeout.
+// Preview, validação (início não pode ser após o fim), pop-ups no lugar de
+// alert/confirm, optimistic UI com rollback e timeout.
 // ============================================================================
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   const imagem = document.getElementById("imagem");
   const preview = document.getElementById("preview");
   const icone = document.querySelector(".area-imagem i");
@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const arquivo = imagem.files[0];
       if (!arquivo) return;
       if (!arquivo.type.startsWith("image/")) {
-        alert("Selecione um arquivo de imagem.");
+        Popup.alert("Selecione um arquivo de imagem.");
         imagem.value = "";
         return;
       }
@@ -26,11 +26,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Ao limpar o formulário (botão Cancelar / reset), remove também a prévia da imagem.
+  formAtividade.addEventListener("reset", () => {
+    if (imagem) imagem.value = "";
+    if (preview) {
+      if (preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
+      preview.src = "";
+      preview.style.display = "none";
+    }
+    if (icone) icone.style.display = "";
+  });
+
   const params = new URLSearchParams(window.location.search);
   const eventoId = params.get("evento_id");
 
   if (!eventoId) {
-    alert("Nenhum evento vinculado. Crie um evento primeiro.");
+    await Popup.alert("Nenhum evento vinculado. Crie um evento primeiro.", {
+      titulo: "Atenção",
+    });
     window.location.href = "criareventos.html";
     return;
   }
@@ -43,6 +56,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnSubmit = formAtividade.querySelector('button[type="submit"]');
   const textoOriginal = btnSubmit ? btnSubmit.textContent : "Cadastrar";
 
+  // Início não pode ser posterior ao fim: ao escolher o início, restringe o fim.
+  const inputInicio = document.getElementById("inicio");
+  const inputFim = document.getElementById("finaliza");
+  if (inputInicio && inputFim) {
+    inputInicio.addEventListener("change", () => {
+      if (inputInicio.value) inputFim.min = inputInicio.value;
+    });
+  }
+
   function adicionarCardPendente(titulo) {
     const card = document.createElement("div");
     card.className = "card-pendente";
@@ -54,8 +76,23 @@ document.addEventListener("DOMContentLoaded", () => {
     return card;
   }
 
+  function validarHorario() {
+    const inicio = inputInicio ? inputInicio.value : "";
+    const fim = inputFim ? inputFim.value : "";
+    if (inicio && fim && inicio > fim) {
+      return "A hora de início não pode ser posterior à hora de finalização.";
+    }
+    return null;
+  }
+
   formAtividade.addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    const erroHorario = validarHorario();
+    if (erroHorario) {
+      await Popup.alert(erroHorario, { titulo: "Horário inválido" });
+      return;
+    }
 
     const dadosAtividade = {
       evento_id: eventoId,
@@ -95,7 +132,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       cardPendente.remove();
-      if (confirm("Deseja cadastrar outra atividade para este evento?")) {
+      const outra = await Popup.confirm(
+        "Atividade cadastrada com sucesso! Deseja cadastrar outra atividade para este evento?",
+        { titulo: "Sucesso" }
+      );
+      if (outra) {
         formAtividade.reset();
       } else {
         window.location.href = "organizador.html";
@@ -104,10 +145,12 @@ document.addEventListener("DOMContentLoaded", () => {
       // Rollback do card otimista.
       cardPendente.remove();
       if (error.name === "AbortError") {
-        alert("O cadastro demorou demais. Tente novamente.");
+        await Popup.alert("O cadastro demorou demais. Tente novamente.", {
+          titulo: "Tempo esgotado",
+        });
       } else {
         console.error("Erro na requisição:", error);
-        alert(`Erro: ${error.message}`);
+        await Popup.alert(`Erro: ${error.message}`, { titulo: "Erro" });
       }
     } finally {
       clearTimeout(timer);
@@ -118,76 +161,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-=======
-const imagem = document.getElementById("imagem");
-        const preview = document.getElementById("preview");
-        const icone = document.querySelector(".area-imagem i");
-
-        imagem.addEventListener("change", function () {
-            const arquivo = this.files[0];
-
-            if (arquivo) {
-                preview.src = URL.createObjectURL(arquivo);
-                preview.style.display = "block";
-                icone.style.display = "none";
-            }
-        });
-
-document.addEventListener('DOMContentLoaded', () => {
-        // 1. Captura o evento_id da URL (ex: crairatividade.html?evento_id=5)
-        const params = new URLSearchParams(window.location.search);
-        const eventoId = params.get('evento_id');
-
-        if (!eventoId) {
-            alert("Nenhum evento vinculado. Crie um evento primeiro.");
-            window.location.href = "criareventos.html";
-            return;
-        }
-
-        const formAtividade = document.querySelector('.formulario');
-
-        formAtividade.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const dadosAtividade = {
-                evento_id: eventoId,
-                titulo: document.getElementById('titulo').value.trim(),
-                categoria: document.getElementById('categoria').value.trim(),
-                organizador: document.getElementById('organizador').value.trim(),
-                data_atividade: document.getElementById('data').value,
-                hora_inicio: document.getElementById('inicio').value,
-                hora_fim: document.getElementById('finaliza').value,
-                local_atividade: document.getElementById('local').value.trim(),
-                numero_vagas: document.getElementById('vagas').value,
-                descricao: document.getElementById('descricao').value.trim()
-            };
-
-            try {
-                const response = await fetch('/atividades', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(dadosAtividade)
-                });
-
-                const resultado = await response.json();
-
-                if (response.ok && resultado.success) {
-                    alert(resultado.message);
-                    // Pergunta se quer cadastrar outra atividade para o mesmo evento ou finalizar
-                    if (confirm("Deseja cadastrar outra atividade para este evento?")) {
-                        formAtividade.reset();
-                    } else {
-                        window.location.href = "organizador.html";
-                    }
-                } else {
-                    alert("Erro: " + (resultado.message || "Não foi possível cadastrar a atividade."));
-                }
-            } catch (error) {
-                console.error("Erro na requisição:", error);
-                alert("Erro de comunicação com o servidor.");
-            }
-        });
-    });
->>>>>>> 1b9079c94cba0cd4a2c7874dd3ad2f8820fedc06

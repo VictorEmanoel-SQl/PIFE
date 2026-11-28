@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const radioSelecionado = document.querySelector('input[name="tipoUsuario"]:checked');
 
             if (!radioSelecionado) {
-                alert("Por favor, selecione um tipo de usuário antes de continuar.");
+                Popup.alert("Por favor, selecione um tipo de usuário antes de continuar.");
                 return;
             }
 

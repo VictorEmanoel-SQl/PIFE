@@ -197,4 +197,150 @@ button:disabled {
   .skeleton-card,
   .spinner { animation: none; }
   .btn-bounce:active { transform: none; }
+  .popup-modal { animation: none; }
+}
+
+/* ==========================================================================
+   Pop-ups / modais (substituição de alert() e confirm())
+   ========================================================================== */
+.popup-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  background: rgba(17, 17, 17, 0.5);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(2px);
+}
+
+.popup-modal {
+  position: relative;
+  width: min(480px, 92vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--cor-branca);
+  border-radius: var(--raio-padrao);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+  padding: 32px 28px 28px;
+  text-align: center;
+  border: 1px solid rgba(23, 107, 29, 0.15);
+  animation: popup-aparecer 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  margin: auto;
+}
+
+@keyframes popup-aparecer {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.popup-modal h3 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  color: var(--cor-texto);
+  letter-spacing: -0.02em;
+}
+
+.popup-mensagem {
+  margin: 0 0 30px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--cor-texto-secundario);
+  text-align: left;
+}
+
+.popup-botoes {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.popup-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 110px;
+  transition: all var(--transicao-padrao);
+}
+
+.popup-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.popup-btn-ok {
+  background: var(--cor-primaria);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(23, 107, 29, 0.35);
+}
+.popup-btn-ok:hover { background: var(--cor-primaria-escura); transform: translateY(-1px); }
+.popup-btn-ok:active { transform: translateY(0); }
+
+.popup-btn-cancel {
+  background: #eef2ee;
+  color: var(--cor-texto);
+}
+.popup-btn-cancel:hover { background: #dde4dd; }
+
+.popup-fechar {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  border: 0;
+  background: transparent;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  padding: 0 4px;
+}
+.popup-fechar:hover { color: var(--cor-texto); }
+
+/* Ícones visuais por tipo de pop-up */
+.popup-mensagem::before {
+  content: "";
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: #e7f4e8;
+}
+
+.popup-alert .popup-mensagem::before {
+  content: "⚠";
+  background: #fdecec;
+  color: #b3261e;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+}
+
+.popup-confirm .popup-mensagem::before {
+  content: "?";
+  background: #eef6ff;
+  color: #176b1d;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+}
+
+.popup-alert .popup-btn-ok { background: var(--cor-linha); box-shadow: 0 4px 12px rgba(45, 139, 49, 0.35); }
+.popup-alert .popup-btn-ok:hover { background: #1d6b22; }
+
+.popup-confirm .popup-btn-ok { background: var(--cor-primaria-escura); box-shadow: 0 4px 12px rgba(18, 82, 24, 0.35); }
+.popup-confirm .popup-btn-ok:hover { background: #0b4d10; }
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-modal { animation: none; }
 }

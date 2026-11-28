@@ -13,11 +13,13 @@ const TABELAS = {
     tabela: "participante",
     tipo: "participante",
     redirectTo: "/participante.html",
+    colunas: "matricula, senha, nome, foto_perfil",
   },
   administrador: {
     tabela: "administrador",
-    tipo: "organizador",
+    tipo: "organizador", // padrão; será sobrescrito pelo nivel do banco quando for 'admin'
     redirectTo: "/organizador.html",
+    colunas: "matricula, senha, nome, foto_perfil, nivel",
   },
 };
 
@@ -33,7 +35,7 @@ async function autenticar(matricula, senha) {
   const senhaTexto = String(senha);
 
   const consultas = Object.entries(TABELAS).map(([chave, config]) => {
-    const sql = `SELECT ${COLUNAS_LOGIN} FROM ${config.tabela} WHERE matricula = ? LIMIT 1`;
+    const sql = `SELECT ${config.colunas} FROM ${config.tabela} WHERE matricula = ? LIMIT 1`;
     return {
       chave,
       config,
@@ -91,10 +93,16 @@ async function autenticar(matricula, senha) {
   const valido = verificacoes.find(Boolean);
   if (!valido) throw novaCredencialInvalida();
 
+  // Para administradores, usa o nível gravado no banco ('admin' ou 'organizador')
+  const tipoUsuario =
+    valido.config.tabela === "administrador" && valido.linha.nivel
+      ? valido.linha.nivel
+      : valido.config.tipo;
+
   return {
     matricula: valido.linha.matricula,
     nome: valido.linha.nome,
-    tipo: valido.config.tipo,
+    tipo: tipoUsuario,
     redirectTo: valido.config.redirectTo,
     fotoPerfil: valido.linha.foto_perfil || null,
   };
