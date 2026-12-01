@@ -1,6 +1,5 @@
 // ============================================================================
-// cadastro.js — cadastro de participante/organizador
-// Validação de senha/data, botão bloqueado durante o envio e timeout.
+// cadastro.js — cadastro de participante/organizador com redirecionamento
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -20,7 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!inputSenhaEl || !inputConfirmarEl || !inputAnoEl) return;
 
-    // Limpa erros anteriores antes de validar tudo de novo.
     inputSenhaEl.setCustomValidity("");
     inputConfirmarEl.setCustomValidity("");
     inputAnoEl.setCustomValidity("");
@@ -33,38 +31,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const diaVal = document.getElementById("dia").value.trim();
     const mesVal = document.getElementById("mes").value.trim();
+    const diaNum = parseInt(diaVal, 10);
+    const mesNum = parseInt(mesVal, 10);
     const anoVal = parseInt(inputAnoEl.value, 10);
 
-    // Data no formato AAAA-MM-DD com zero à esquerda (MySQL DATE estrito).
-    const data_nascimento = `${anoVal}-${mesVal.padStart(2, "0")}-${diaVal.padStart(2, "0")}`;
-
-    if (!anoVal || anoVal > 2020) {
-      inputAnoEl.setCustomValidity("O ano de nascimento não pode ser maior que 2020.");
-      inputAnoEl.reportValidity();
+    if (!diaNum || diaNum < 1 || diaNum > 31 || !mesNum || mesNum < 1 || mesNum > 12) {
+      await Popup.alert("Informe um dia e mês de nascimento válidos.", {
+        titulo: "Data inválida",
+      });
       return;
     }
+
+    if (!anoVal || anoVal < 1900 || anoVal > 2020) {
+      await Popup.alert("O ano de nascimento deve estar entre 1900 e 2020.", {
+        titulo: "Ano inválido",
+      });
+      return;
+    }
+
+    const data_nascimento = `${anoVal}-${mesVal.padStart(2, "0")}-${diaVal.padStart(2, "0")}`;
 
     const regexMaiuscula = /[A-Z]/;
     const regexEspecial = /[!@#$%^&*(),.?":{}|<>]/;
 
     if (senha.length < 8) {
-      inputSenhaEl.setCustomValidity("A senha deve conter no mínimo 8 caracteres.");
-      inputSenhaEl.reportValidity();
+      await Popup.alert("A senha deve conter no mínimo 8 caracteres.", {
+        titulo: "Senha fraca",
+      });
       return;
     }
     if (!regexMaiuscula.test(senha)) {
-      inputSenhaEl.setCustomValidity("A senha deve conter pelo menos uma letra maiúscula.");
-      inputSenhaEl.reportValidity();
+      await Popup.alert("A senha deve conter pelo menos uma letra maiúscula.", {
+        titulo: "Senha fraca",
+      });
       return;
     }
     if (!regexEspecial.test(senha)) {
-      inputSenhaEl.setCustomValidity("A senha deve conter pelo menos um caractere especial.");
-      inputSenhaEl.reportValidity();
+      await Popup.alert("A senha deve conter pelo menos um caractere especial.", {
+        titulo: "Senha fraca",
+      });
       return;
     }
     if (senha !== confirmarSenha) {
-      inputConfirmarEl.setCustomValidity("As senhas não estão iguais");
-      inputConfirmarEl.reportValidity();
+      await Popup.alert("As senhas digitadas não coincidem.", {
+        titulo: "Senhas diferentes",
+      });
       return;
     }
 
@@ -93,17 +104,31 @@ document.addEventListener("DOMContentLoaded", () => {
       const resultado = await response.json();
 
       if (response.ok && resultado.success) {
-        await Popup.alert(resultado.message);
-        window.location.href = "/";
+        await Popup.success(
+          resultado.message || "Cadastro realizado com sucesso!",
+          {
+            titulo: "Cadastro confirmado!",
+            okText: "Ir para o Login",
+            redirectTo: "login.html",
+          }
+        );
+        return;
       } else {
-        await Popup.alert("Erro: " + (resultado.message || "Não foi possível realizar o cadastro."));
+        await Popup.error(
+          resultado.message || "Não foi possível realizar o cadastro.",
+          { titulo: "Falha no cadastro" }
+        );
       }
     } catch (error) {
       if (error.name === "AbortError") {
-        await Popup.alert("O cadastro demorou demais para responder. Tente novamente.");
+        await Popup.error("O cadastro demorou demais para responder. Tente novamente.", {
+          titulo: "Tempo esgotado",
+        });
       } else {
         console.error("Erro na requisição:", error);
-        await Popup.alert("Erro de comunicação com o servidor.");
+        await Popup.error("Erro de comunicação com o servidor.", {
+          titulo: "Erro de conexão",
+        });
       }
     } finally {
       clearTimeout(timer);

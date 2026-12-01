@@ -1,11 +1,14 @@
-// ============================================================================
-// alterarfoto.js — alteração da foto de perfil
-// Preview com revogação de URL, validação, cancelamento da requisição anterior
-// e estado de carregamento no botão Salvar.
-// ============================================================================
-
 const LIMITE_IMAGEM_MB = 2;
 let controllerFoto = null;
+
+function obterPaginaPainel() {
+  const origem = localStorage.getItem("paginaOrigem");
+  if (origem) return origem;
+  const tipo = localStorage.getItem("tipoUsuario");
+  return tipo === "organizador" || tipo === "admin"
+    ? "organizador.html"
+    : "participante.html";
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const inputFoto = document.getElementById("fotoPerfil");
@@ -28,7 +31,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Cancela um upload anterior ainda pendente ao selecionar outra foto.
       if (controllerFoto) controllerFoto.abort();
 
       if (previewFoto.src.startsWith("blob:")) URL.revokeObjectURL(previewFoto.src);
@@ -54,7 +56,6 @@ async function salvarFoto(event) {
   const formData = new FormData();
   formData.append("foto", inputFoto.files[0]);
 
-  // A matrícula vem da sessão no backend; o valor abaixo é apenas informativo.
   const matricula =
     localStorage.getItem("matriculaLogada") || localStorage.getItem("matricula");
   if (matricula) formData.append("matricula", matricula);
@@ -71,7 +72,7 @@ async function salvarFoto(event) {
   try {
     const response = await fetch("/alterar-foto", {
       method: "POST",
-      credentials: "include", // ENVIA O COOKIE DE SESSÃO
+      credentials: "include",
       body: formData,
       signal: controllerFoto.signal,
     });
@@ -85,15 +86,26 @@ async function salvarFoto(event) {
     if (resultado.foto_perfil) {
       localStorage.setItem("fotoPerfil", resultado.foto_perfil);
     }
-    await Popup.alert(resultado.message || "Foto de perfil alterada com sucesso!");
-    const paginaOrigem = localStorage.getItem("paginaOrigem") || "participante.html";
-    window.location.href = paginaOrigem;
+
+    const destino = obterPaginaPainel();
+    await Popup.success(
+      resultado.message || "Foto de perfil alterada com sucesso!",
+      {
+        titulo: "Foto atualizada!",
+        okText: "Voltar ao Painel",
+        redirectTo: destino,
+      }
+    );
   } catch (error) {
     if (error.name === "AbortError") {
-      await Popup.alert("O envio demorou demais. Tente novamente.");
+      await Popup.error("O envio demorou demais. Tente novamente.", {
+        titulo: "Tempo esgotado",
+      });
     } else {
       console.error("Erro na requisição:", error);
-      await Popup.alert(`Erro: ${error.message}`);
+      await Popup.error(error.message || "Erro ao alterar foto.", {
+        titulo: "Erro",
+      });
     }
   } finally {
     clearTimeout(timer);
@@ -105,18 +117,6 @@ async function salvarFoto(event) {
   }
 }
 
-    const tipo = localStorage.getItem("tipoUsuario");
-    const destinoPadrao = tipo === "organizador" || tipo === "admin" ? "organizador.html" : "participante.html";
-    const paginaOrigem = localStorage.getItem("paginaOrigem") || destinoPadrao;
-
-    await Popup.success(resultado.message || "Foto de perfil alterada com sucesso!", {
-      titulo: "Foto atualizada!",
-      okText: "Voltar ao Painel",
-      redirectTo: paginaOrigem,
-    });
-
 function voltarInicio() {
-  // Retorna exatamente para a conta de origem, nunca para o login.
-  const paginaOrigem = localStorage.getItem("paginaOrigem") || "participante.html";
-  window.location.href = paginaOrigem;
+  window.location.href = obterPaginaPainel();
 }

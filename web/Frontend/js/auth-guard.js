@@ -1,35 +1,95 @@
+// ============================================================================
+// auth-guard.js — proteção de rotas + validação da sessão real no servidor
+// ============================================================================
+
 (function protegerRota() {
-    // Aceita tanto 'matriculaLogada' quanto 'matricula' (consistente com o login.js)
-    const matricula = (localStorage.getItem("matriculaLogada") || localStorage.getItem("matricula") || "").trim();
-    const tipo = (localStorage.getItem("tipoUsuario") || "").trim(); // "participante", "organizador" ou "admin"
-    const paginaAtual = window.location.pathname.split("/").pop() || "";
+  const CHAVES_AUTH = [
+    "tipoUsuario",
+    "matricula",
+    "matriculaLogada",
+    "fotoPerfil",
+    "paginaOrigem",
+  ];
 
-    // Se não estiver logado, manda para o login
-    if (!matricula || !tipo) {
-        window.location.replace("login.html");
+  function limparDadosLocais() {
+    CHAVES_AUTH.forEach((chave) => localStorage.removeItem(chave));
+  }
+
+  function bloquearAcesso(motivo) {
+    if (motivo === "login_necessario") {
+      limparDadosLocais();
+    }
+    window.location.replace(`login.html?aviso=${encodeURIComponent(motivo)}`);
+  }
+
+  function perfilPodeAcessar(pagina, tipo) {
+    const permissoes = {
+      "organizador.html": ["organizador", "admin"],
+      "criareventos.html": ["organizador", "admin"],
+      "criaratividade.html": ["organizador", "admin"],
+      "adicionaradm.html": ["admin"],
+      "participante.html": ["participante"],
+      "alterarfoto.html": ["participante", "organizador", "admin"],
+    };
+
+    const permitidos = permissoes[pagina];
+    if (!permitidos) return true;
+    return permitidos.includes(tipo);
+  }
+
+  const paginaAtual = window.location.pathname.split("/").pop() || "";
+
+  const matriculaLocal = (
+    localStorage.getItem("matriculaLogada") ||
+    localStorage.getItem("matricula") ||
+    ""
+  ).trim();
+  const tipoLocal = (localStorage.getItem("tipoUsuario") || "").trim();
+
+  if (!matriculaLocal || !tipoLocal) {
+    bloquearAcesso("login_necessario");
+    return;
+  }
+
+  if (!perfilPodeAcessar(paginaAtual, tipoLocal)) {
+    bloquearAcesso("acesso_negado");
+    return;
+  }
+
+  async function validarSessaoServidor() {
+    try {
+      const resp = await fetch("/sessao", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      if (!resp.ok) {
+        bloquearAcesso("login_necessario");
         return;
-    }
+      }
 
-    // Telas exclusivas de organizador ou admin
-    const telasOrganizador = ["organizador.html", "criareventos.html", "criaratividade.html"];
-    if (telasOrganizador.includes(paginaAtual)) {
-        if (tipo === "organizador" || tipo === "admin") {
-            // Está logado como organizador/admin: pode acessar
-            return;
-        }
-        // Participante tentando acessar tela de organizador -> vai para sua própria tela
-        window.location.replace("participante.html");
+      const dados = await resp.json();
+      if (!dados.autenticado || !dados.usuario || !dados.usuario.tipo) {
+        bloquearAcesso("login_necessario");
         return;
-    }
+      }
 
-    // Tela exclusiva de administrador
-    if (paginaAtual === "adicionaradm.html" && tipo !== "admin") {
-        window.location.replace("organizador.html");
-        return;
-    }
+      localStorage.setItem("tipoUsuario", dados.usuario.tipo);
+      localStorage.setItem("matricula", dados.usuario.matricula);
+      localStorage.setItem("matriculaLogada", dados.usuario.matricula);
 
-    // Tela exclusiva de participante
-    if (paginaAtual === "participante.html" && tipo !== "participante") {
-        window.location.replace("organizador.html");
+      if (!perfilPodeAcessar(paginaAtual, dados.usuario.tipo)) {
+        bloquearAcesso("acesso_negado");
+      }
+    } catch (erro) {
+      console.error("Falha ao verificar sessão:", erro);
     }
+  }
+
+  validarSessaoServidor();
+
+  window.addEventListener("pageshow", (evento) => {
+    if (evento.persisted) validarSessaoServidor();
+  });
 })();
