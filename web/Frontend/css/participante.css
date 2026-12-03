@@ -347,6 +347,12 @@ body {
     color: #17651c;
 }
 
+.opcao-perfil img.icone-svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
 .opcao-perfil:hover {
     background-color: #f2f8f2;
 }

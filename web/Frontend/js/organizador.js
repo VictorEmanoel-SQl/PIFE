@@ -267,13 +267,6 @@ document.addEventListener("DOMContentLoaded", () => {
   carregarPerfil();
   carregarEventos(1);
 
-  const criarEvento = document.getElementById("criareventos");
-  if (criarEvento) {
-    criarEvento.addEventListener("click", () => {
-      window.location.href = "criareventos.html";
-    });
-  }
-
   const input = document.querySelector(".pesquisa input");
   const botao = document.querySelector(".pesquisa button");
   if (input && botao) {
@@ -315,17 +308,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const texto = link.textContent.trim();
       let chave = "Eventos";
+
+      // "Criar novo evento" navega para a tela de criação (igual à tela de administrador)
+      if (texto.includes("Criar novo evento")) {
+        window.location.href = "criareventos.html";
+        return;
+      }
+
       if (texto.includes("Meus eventos")) chave = "Meus eventos";
       else if (texto.includes("Minhas inscrições")) chave = "Minhas inscrições";
-      else if (texto.includes("Meus certificados")) chave = "Meus certificados";
+      else if (texto.includes("Certificados")) chave = "Meus certificados";
 
       if (abas[chave]) {
         if (tituloPagina) tituloPagina.textContent = abas[chave].titulo;
         if (textoVazio) textoVazio.textContent = abas[chave].vazio;
-      }
-
-      if (criarEvento) {
-        criarEvento.style.display = chave === "Meus eventos" ? "block" : "none";
       }
 
       const lista = obterLista();

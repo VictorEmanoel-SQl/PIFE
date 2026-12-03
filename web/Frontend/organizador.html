@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portal IFCE Eventos</title>
+    <title>Portal IFCE Eventos - Organizador</title>
 
     <script src="js/auth-guard.js"></script>
     <link rel="preload" href="css/base.css?v=3" as="style" />
@@ -46,20 +46,16 @@
         <nav>
           <a href="#" class="ativo"><span>▣</span> Eventos</a>
           <a href="#"><span>▦</span> Meus eventos</a>
+          <a href="#"><span>⊞</span> Criar novo evento</a>
+          <div class="separador-nav"></div>
+          <a href="#"><span>♙</span> Certificados</a>
           <a href="#"><span>☑</span> Minhas inscrições</a>
-          <a href="#"><span>♙</span> Meus certificados</a>
         </nav>
         <div class="linha-menu"></div>
       </aside>
 
       <main class="conteudo">
-        <div class="espacamento">
-          <h1>Eventos mais recentes</h1>
-          <button type="button" id="criareventos" class="criarevento btn-bounce" aria-label="Criar evento">
-            <img src="assets/icons/plus.svg" width="20" height="15" loading="lazy" decoding="async" alt="" class="btn-icone" />
-            Criar evento
-          </button>
-        </div>
+        <h1>Eventos mais recentes</h1>
 
         <div id="lista-eventos" class="lista-eventos">
           <div class="skeleton-card" aria-hidden="true">
@@ -125,15 +121,15 @@
       <div class="modal-conteudo" onclick="event.stopPropagation()">
         <button class="fechar-modal" type="button" onclick="fecharPerfil()" aria-label="Fechar">&times;</button>
         <button class="opcao-perfil" type="button" onclick="senhareset()">
-          <span class="icone" aria-hidden="true">🔑</span>
+          <img src="assets/icons/chave.svg" class="icone-svg" alt="" />
           <span>Alterar senha</span>
         </button>
         <button class="opcao-perfil" type="button" onclick="window.location.href = 'alterarfoto.html'">
-          <span class="icone" aria-hidden="true">👤</span>
+          <img src="assets/icons/usuario.svg" class="icone-svg" alt="" />
           <span>Alterar foto de perfil</span>
         </button>
         <button class="opcao-perfil sair" type="button" onclick="sair()">
-          <span class="icone" aria-hidden="true">🚪</span>
+          <img src="assets/icons/saida.svg" class="icone-svg" alt="" />
           <span>Sair</span>
         </button>
       </div>

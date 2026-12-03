@@ -5,6 +5,7 @@ const express = require("express");
 const path = require("path");
 const compression = require("compression");
 const session = require("express-session");
+const fs = require("fs");
 
 const app = express();
 app.disable("x-powered-by");
@@ -92,6 +93,17 @@ app.get("/", (req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
   res.sendFile(path.join(caminhoFrontend, "login.html"));
 });
+
+const fallbackFrontend = (req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  if (req.path.startsWith("/uploads")) return next();
+  const caminhoArquivo = path.join(caminhoFrontend, req.path);
+  if (fs.existsSync(caminhoArquivo)) {
+    return res.sendFile(caminhoArquivo);
+  }
+  return next();
+};
+app.use(fallbackFrontend);
 
 const controller = require("./controller");
 app.use("/", controller);

@@ -28,6 +28,7 @@
       "criareventos.html": ["organizador", "admin"],
       "criaratividade.html": ["organizador", "admin"],
       "adicionaradm.html": ["admin"],
+      "index.html": ["admin"],
       "participante.html": ["participante"],
       "alterarfoto.html": ["participante", "organizador", "admin"],
     };

@@ -156,6 +156,14 @@ body {
     border-color: #54824d;
 }
 
+/* LINHA ENTRE OS GRUPOS (igual à tela de administrador) */
+.separador-nav {
+    height: 3px;
+    width: 85%;
+    background-color: #54824d;
+    margin: 15px auto;
+}
+
 .linha-menu {
     height: 3px;
     width: 85%;
@@ -464,4 +472,10 @@ body {
 
 .opcao-perfil:hover {
     background-color: rgba(0,0,0,0.05);
+}
+
+.icone-svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
 }
