@@ -25,11 +25,16 @@
   function perfilPodeAcessar(pagina, tipo) {
     const permissoes = {
       "organizador.html": ["organizador", "admin"],
+      "administrador.html": ["admin"],
       "criareventos.html": ["organizador", "admin"],
       "criaratividade.html": ["organizador", "admin"],
+      "editareventos.html": ["organizador", "admin"],
+      "detalhes-evento-admin.html": ["organizador", "admin"],
+      "validacao-presenca.html": ["organizador", "admin"],
       "adicionaradm.html": ["admin"],
-      "index.html": ["admin"],
       "participante.html": ["participante"],
+      "evento-atividades.html": ["participante"],
+      "detalhes-evento.html": ["participante"],
       "alterarfoto.html": ["participante", "organizador", "admin"],
     };
 
@@ -40,23 +45,9 @@
 
   const paginaAtual = window.location.pathname.split("/").pop() || "";
 
-  const matriculaLocal = (
-    localStorage.getItem("matriculaLogada") ||
-    localStorage.getItem("matricula") ||
-    ""
-  ).trim();
-  const tipoLocal = (localStorage.getItem("tipoUsuario") || "").trim();
-
-  if (!matriculaLocal || !tipoLocal) {
-    bloquearAcesso("login_necessario");
-    return;
-  }
-
-  if (!perfilPodeAcessar(paginaAtual, tipoLocal)) {
-    bloquearAcesso("acesso_negado");
-    return;
-  }
-
+  // Não decidir pelo localStorage: ele pode estar desatualizado depois de
+  // outro login (participante/admin) no mesmo navegador. A sessão do servidor
+  // é a fonte da verdade.
   async function validarSessaoServidor() {
     try {
       const resp = await fetch("/sessao", {

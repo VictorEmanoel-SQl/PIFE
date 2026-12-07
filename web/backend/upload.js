@@ -1,15 +1,6 @@
+// upload.js - multer em memória (o destino final é decidido por cloudinary.js)
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
-const crypto = require("crypto");
 
-const pastaUploads = path.join(__dirname, "..", "uploads");
-
-// Cria web/uploads, caso ainda não exista.
-fs.mkdirSync(pastaUploads, { recursive: true });
-
-// Tamanho máximo configurável por ambiente (padrão 2 MB — suficiente para
-// fotos e capas de evento sem transferir arquivos pesados desnecessariamente).
 const LIMITE_MB = Number(process.env.UPLOAD_MAX_MB) || 2;
 const limiteUploadMB = () => LIMITE_MB;
 
@@ -20,13 +11,9 @@ const extensoes = {
   "image/gif": ".gif",
 };
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, pastaUploads),
-  filename: (req, file, cb) => {
-    const nome = `${crypto.randomUUID()}${extensoes[file.mimetype]}`;
-    cb(null, nome);
-  },
-});
+// memoryStorage mantém o arquivo em req.file.buffer, permitindo enviar
+// diretamente para o Cloudinary ou gravar em disco como fallback.
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
@@ -39,4 +26,4 @@ const upload = multer({
   },
 });
 
-module.exports = { upload, pastaUploads, limiteUploadMB, LIMITE_MB };
+module.exports = { upload, limiteUploadMB, LIMITE_MB, extensoes };

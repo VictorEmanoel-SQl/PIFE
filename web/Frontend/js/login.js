@@ -60,7 +60,7 @@ async function fazerLogin() {
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     const response = await fetch("/login", {
       method: "POST",

@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal IFCE Eventos</title>
-    <link rel="preload" href="css/base.css?v=3" as="style">
-    <link rel="stylesheet" href="css/base.css?v=3">
-    <link rel="stylesheet" href="css/cadastroOrg.css?v=3"> <!-- ou cadastroPart.css?v=3 -->
+    <link rel="preload" href="css/base.css?v=8" as="style">
+    <link rel="stylesheet" href="css/base.css?v=8">
+    <link rel="stylesheet" href="css/cadastroOrg.css?v=8"> <!-- ou cadastroPart.css?v=8 -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
     <!-- =========================
@@ -17,7 +18,7 @@
             <div class="logo">
                 <picture>
                     <source type="image/webp" srcset="assets/logot-160.webp">
-                    <img src="assets/logot.png" width="60" height="60" loading="lazy" decoding="async" alt="Logo IFCE">
+                    <img src="assets/logot-160.webp" width="60" height="60" loading="lazy" decoding="async" alt="Logo IFCE">
                 </picture>
             </div>
             <span>Portal IFCE Eventos</span>
@@ -62,17 +63,27 @@
                     <div class="lado-direito">
                         <div class="campo">
                             <label for="ocultar_senha">Senha</label>
-                            <div class="senha-container">
+                            <div class="senha-container campo-senha">
                                 <input type="password" id="ocultar_senha" name="senha" placeholder="Digite sua senha" minlength="8" required>
-                                <button type="button" class="mostrar-senha" id="mostrar-senha" aria-label="Mostrar senha">◉</button>
+                                <button type="button" class="icone-senha mostrar-senha" id="mostrar-senha" aria-label="Mostrar senha" aria-pressed="false">
+                                    <img src="assets/icons/olhofechado.svg" width="20" height="20" loading="lazy" decoding="async" alt="">
+                                </button>
                             </div>
+                            <ul class="senha-requisitos" id="requisitos-senha" aria-live="polite">
+                                <li class="requisito-item requisito-falta" data-regra="tamanho"><span class="requisito-icone" aria-hidden="true">✗</span> No mínimo 8 caracteres</li>
+                                <li class="requisito-item requisito-falta" data-regra="maiuscula"><span class="requisito-icone" aria-hidden="true">✗</span> Pelo menos uma letra maiúscula (A - Z)</li>
+                                <li class="requisito-item requisito-falta" data-regra="especial"><span class="requisito-icone" aria-hidden="true">✗</span> Pelo menos um caractere especial (! @ # $ % ^ &amp; * ( ) , . ? &quot; : { } | &lt;&gt;)</li>
+                                <li class="requisito-item requisito-falta" data-regra="coincidem"><span class="requisito-icone" aria-hidden="true">✗</span> As senhas digitadas coincidem</li>
+                            </ul>
                         </div>
 
                         <div class="campo"> 
                             <label for="confirmar">Confirmar senha</label>
-                            <div class="senha-container">
+                            <div class="senha-container campo-senha">
                                 <input type="password" id="confirmar" name="confirmar" placeholder="Digite sua senha novamente" minlength="8" required>
-                                <button type="button" class="mostrar-senha" id="mostrar-confirmar" aria-label="Mostrar senha">◉</button>
+                                <button type="button" class="icone-senha mostrar-senha" id="mostrar-confirmar" aria-label="Mostrar senha" aria-pressed="false">
+                                    <img src="assets/icons/olhofechado.svg" width="20" height="20" loading="lazy" decoding="async" alt="">
+                                </button>
                             </div>
                         </div>
 
@@ -96,8 +107,8 @@
     </main>
 
     <!-- SCRIPTS SEPARADOS -->
-    <script src="js/popup.js?v=3" defer></script>
-    <script src="js/backendcadastro.js?v=3" defer></script>
-    <script src="js/cadastro.js?v=3" defer></script>
+    <script src="js/popup.js?v=8" defer></script>
+    <script src="js/backendcadastro.js?v=8" defer></script>
+    <script src="js/cadastro.js?v=8" defer></script>
 </body>
 </html>

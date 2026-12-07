@@ -26,16 +26,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Ao limpar o formulário (botão Cancelar / reset), remove também a prévia da imagem.
-  formAtividade.addEventListener("reset", () => {
-    if (imagem) imagem.value = "";
-    if (preview) {
-      if (preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
-      preview.src = "";
-      preview.style.display = "none";
-    }
-    if (icone) icone.style.display = "";
-  });
+  // Remove o listener de reset pois o botão Cancelar agora navega de volta
+  // (não usa mais type="reset")
 
   const params = new URLSearchParams(window.location.search);
   const eventoId = params.get("evento_id");
@@ -46,6 +38,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     window.location.href = "criareventos.html";
     return;
+  }
+
+  // Botão Cancelar - volta para a página de detalhes do evento
+  const btnCancelar = document.getElementById("cancelar-atividade");
+  if (btnCancelar) {
+    btnCancelar.addEventListener("click", () => {
+      window.location.href = `detalhes-evento-admin.html?evento_id=${encodeURIComponent(eventoId)}`;
+    });
   }
 
   if (!formAtividade) {
@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dadosAtividade = {
       evento_id: eventoId,
       titulo: document.getElementById("titulo").value.trim(),
-      categoria: document.getElementById("categoria").value.trim(),
+      palestrante: document.getElementById("palestrante").value.trim(),
       organizador: document.getElementById("organizador").value.trim(),
       data_atividade: document.getElementById("data").value,
       hora_inicio: document.getElementById("inicio").value,
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    const timer = setTimeout(() => controller.abort(), 60000);
 
     try {
       const response = await fetch("/atividades", {
@@ -139,7 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (outra) {
         formAtividade.reset();
       } else {
-        window.location.href = "organizador.html";
+        window.location.href = `detalhes-evento-admin.html?evento_id=${encodeURIComponent(eventoId)}`;
       }
     } catch (error) {
       // Rollback do card otimista.

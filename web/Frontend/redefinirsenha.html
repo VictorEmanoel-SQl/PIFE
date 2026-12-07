@@ -8,6 +8,7 @@
     <link rel="preload" href="css/base.css" as="style">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/redefinirsenha.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 
 <body>
@@ -16,7 +17,7 @@
         <div class="logo-area">
             <picture>
                 <source type="image/webp" srcset="assets/logo-160.webp 160w, assets/logo-320.webp 320w" sizes="50px">
-                <img src="assets/logo.png" width="50" height="50" loading="lazy" decoding="async" alt="Logo IFCE">
+                <img src="assets/logo-160.webp" width="50" height="50" loading="lazy" decoding="async" alt="Logo IFCE">
             </picture>
             <span>Portal IFCE Eventos</span>
         </div>
@@ -57,7 +58,7 @@
                     <label for="novaSenha">
                         Nova senha:
                     </label>
-                    <div class="input-senha">
+                    <div class="input-senha campo-senha">
                         <input
                             type="password"
                             id="novaSenha"
@@ -65,41 +66,33 @@
                             required
                             oninput="senha()"
                         >
-                        <button type="button" onclick="mostrarSenha('novaSenha', 'olho1')">
-                            <span id="olho1">◉</span>
+                        <button type="button" class="icone-senha" id="olho1" aria-label="Mostrar senha" aria-pressed="false" onclick="mostrarSenha('novaSenha', 'olho1')">
+                            <img src="assets/icons/olhofechado.svg" width="20" height="20" loading="lazy" decoding="async" alt="">
                         </button>
                     </div>
                 </div>
 
-                <!-- REQUISITOS -->
-                <div class="requisitos">
-                    <p id="simboloEspecial">
-                        <span class="circulo">○</span>
-                        Pelo menos um caractere (@ $ % !)
-                    </p>
-                    <p id="letraMaiuscula">
-                        <span class="circulo">○</span>
-                        Pelo menos uma letra maiúscula (A - Z)
-                    </p>
-                    <p id="quantidade">
-                        <span class="circulo">○</span>
-                        No mínimo 8 caracteres
-                    </p>
-                </div>
+                <!-- REQUISITOS (atualizados dinamicamente enquanto o usuário digita) -->
+                <ul class="requisitos senha-requisitos" id="requisitos-senha" aria-live="polite">
+                    <li class="requisito-item requisito-falta" id="simboloEspecial" data-regra="especial"><span class="requisito-icone" aria-hidden="true">✗</span> Pelo menos um caractere (@ $ % !)</li>
+                    <li class="requisito-item requisito-falta" id="letraMaiuscula" data-regra="maiuscula"><span class="requisito-icone" aria-hidden="true">✗</span> Pelo menos uma letra maiúscula (A - Z)</li>
+                    <li class="requisito-item requisito-falta" id="quantidade" data-regra="tamanho"><span class="requisito-icone" aria-hidden="true">✗</span> No mínimo 8 caracteres</li>
+                    <li class="requisito-item requisito-falta" id="senhasCoincidem" data-regra="coincidem"><span class="requisito-icone" aria-hidden="true">✗</span> As senhas digitadas coincidem</li>
+                </ul>
 
                 <!-- CONFIRMAR SENHA -->
                 <div class="campo confirmar">
                     <label for="confirmarSenha">
                         Confirmar nova senha:
                     </label>
-                    <div class="input-senha">
+                    <div class="input-senha campo-senha">
                         <input
                             type="password"
                             id="confirmarSenha"
                             required
                         >
-                        <button type="button" onclick="mostrarSenha('confirmarSenha', 'olho2')">
-                            <span id="olho2">◉</span>
+                        <button type="button" class="icone-senha" id="olho2" aria-label="Mostrar senha" aria-pressed="false" onclick="mostrarSenha('confirmarSenha', 'olho2')">
+                            <img src="assets/icons/olhofechado.svg" width="20" height="20" loading="lazy" decoding="async" alt="">
                         </button>
                     </div>
                 </div>

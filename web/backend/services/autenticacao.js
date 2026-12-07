@@ -1,110 +1,127 @@
-// Autenticação unificada: consulta as duas tabelas em paralelo, com timeout
-// individual, e roda o bcrypt em worker threads (fora da thread principal).
+// Autenticação unificada.
+// Uma única consulta SQL (UNION ALL) busca a matrícula nas duas tabelas,
+// evitando duas idas ao banco e a disputa de timeouts entre elas.
+// O bcrypt continua rodando em worker threads.
 
 const db = require("../node_connectionBD");
 const bcryptLento = require("../security/interpretadorlento");
-const { comTimeoutResultado } = require("../utils/tempo");
+const { comTimeout } = require("../utils/tempo");
 const { erros } = require("../utils/erros");
-
-const COLUNAS_LOGIN = "matricula, senha, nome, foto_perfil";
-
-const TABELAS = {
-  participante: {
-    tabela: "participante",
-    tipo: "participante",
-    redirectTo: "/participante.html",
-    colunas: "matricula, senha, nome, foto_perfil",
-  },
-  administrador: {
-    tabela: "administrador",
-    tipo: "organizador", // padrão; será sobrescrito pelo nivel do banco quando for 'admin'
-    redirectTo: "/organizador.html",
-    colunas: "matricula, senha, nome, foto_perfil, nivel",
-  },
-};
 
 const TIMEOUT_LOGIN_MS = Number(process.env.LOGIN_TIMEOUT_MS) || 4000;
 
+// Consulta principal: tráz o tipo de origem e o nível do administrador.
+const SQL_LOGIN = `
+  SELECT matricula, nome, senha, foto_perfil, 'participante' AS origem, NULL AS nivel, NULL AS adm
+  FROM participante
+  WHERE matricula = ?
+  UNION ALL
+  SELECT matricula, nome, senha, foto_perfil, 'administrador' AS origem, nivel, adm
+  FROM administrador
+  WHERE matricula = ?
+  LIMIT 2
+`;
+
+// Último fallback: banco com apenas a tabela de administrador
+// (é assim que o primeiro administrador é inserido manualmente).
+const SQL_LOGIN_ADMIN = `
+  SELECT matricula, nome, senha, NULL AS foto_perfil,
+         'administrador' AS origem, NULL AS nivel
+  FROM administrador
+  WHERE matricula = ?
+  LIMIT 1
+`;
+
+// Fallback para bancos antigos sem as colunas foto_perfil/nivel.
+const SQL_LOGIN_SIMPLES = `
+  SELECT matricula, nome, senha, NULL AS foto_perfil, 'participante' AS origem, NULL AS nivel, NULL AS adm
+  FROM participante
+  WHERE matricula = ?
+  UNION ALL
+  SELECT matricula, nome, senha, NULL AS foto_perfil, 'administrador' AS origem, NULL AS nivel, NULL AS adm
+  FROM administrador
+  WHERE matricula = ?
+  LIMIT 2
+`;
+
 /**
- * Autentica por matrícula + senha nas duas tabelas em paralelo.
  * @returns {Promise<{matricula, nome, tipo, redirectTo, fotoPerfil}>}
  * @throws ErroApp 401 (credenciais), 503/504 (infraestrutura)
  */
 async function autenticar(matricula, senha) {
-  const matriculaNormalizada = String(matricula).trim();
-  const senhaTexto = String(senha);
+  const matriculaNormalizada = String(matricula || "").trim();
+  const senhaTexto = String(senha || "");
 
-  const consultas = Object.entries(TABELAS).map(([chave, config]) => {
-    const sql = `SELECT ${config.colunas} FROM ${config.tabela} WHERE matricula = ? LIMIT 1`;
-    return {
-      chave,
-      config,
-      promessa: comTimeoutResultado(
-        db.queryAsync(sql, [matriculaNormalizada]),
+  let linhas;
+  try {
+    linhas = await comTimeout(
+      db.queryAsync(SQL_LOGIN, [matriculaNormalizada, matriculaNormalizada]),
+      TIMEOUT_LOGIN_MS,
+      "o login"
+    );
+  } catch (erro) {
+    console.warn(
+      "[login] Consulta completa falhou, tentando consulta simplificada:",
+      erro && erro.message
+    );
+    try {
+      linhas = await comTimeout(
+        db.queryAsync(SQL_LOGIN_SIMPLES, [matriculaNormalizada, matriculaNormalizada]),
         TIMEOUT_LOGIN_MS,
-      ),
-    };
-  });
-
-  const resultados = await Promise.all(consultas.map((c) => c.promessa));
-
-  const candidatos = [];
-  let primeiraFalhaInfra = null;
-
-  resultados.forEach((resultado, indice) => {
-    if (resultado.ok) {
-      const linha = resultado.valor && resultado.valor[0];
-      if (linha && linha.senha) {
-        candidatos.push({ linha, config: consultas[indice].config });
-      }
-      return;
+        "o login"
+      );
+    } catch (erroSimples) {
+      console.warn(
+        "[login] Consulta simplificada falhou, usando apenas administrador:",
+        erroSimples && erroSimples.message
+      );
+      linhas = await comTimeout(
+        db.queryAsync(SQL_LOGIN_ADMIN, [matriculaNormalizada]),
+        TIMEOUT_LOGIN_MS,
+        "o login"
+      );
     }
-    const erro = resultado.erro;
-    if (
-      erro &&
-      (erro.name === "ErroApp" ||
-        erro.code === "ECONNREFUSED" ||
-        erro.code === "ETIMEDOUT" ||
-        erro.code === "PROTOCOL_SEQUENCE_TIMEOUT")
-    ) {
-      primeiraFalhaInfra = primeiraFalhaInfra || erro;
-    } else {
-      console.error(`[login] Falha ao consultar ${consultas[indice].config.tabela}:`, erro && erro.code);
-    }
-  });
-
-  if (candidatos.length === 0) {
-    if (primeiraFalhaInfra) throw primeiraFalhaInfra;
-    throw novaCredencialInvalida();
   }
 
-  const verificacoes = await Promise.all(
-    candidatos.map(async ({ linha, config }) => {
-      try {
-        const senhaValida = await bcryptLento.comparar(senhaTexto, linha.senha);
-        return senhaValida ? { linha, config } : null;
-      } catch (erro) {
-        console.error(`[login] Hash inválido em ${config.tabela} para ${linha.matricula}`);
-        return null;
-      }
-    }),
-  );
+  const candidato = (linhas || []).find((linha) => linha && linha.senha);
+  if (!candidato) throw novaCredencialInvalida();
 
-  const valido = verificacoes.find(Boolean);
-  if (!valido) throw novaCredencialInvalida();
+  let senhaValida = false;
+  try {
+    senhaValida = await bcryptLento.comparar(senhaTexto, candidato.senha);
+  } catch (erro) {
+    console.error("[login] Hash inválido para", candidato.matricula, erro && erro.message);
+  }
+  if (!senhaValida) throw novaCredencialInvalida();
 
-  // Para administradores, usa o nível gravado no banco ('admin' ou 'organizador')
-  const tipoUsuario =
-    valido.config.tabela === "administrador" && valido.linha.nivel
-      ? valido.linha.nivel
-      : valido.config.tipo;
+  let tipo = "participante";
+  if (candidato.origem === "administrador") {
+    // Flag simples: adm = 1 vai para a tela de administrador; 0 para organizador.
+    // Se a coluna não existir (fallback), usa o nível gravado.
+    const flag = candidato.adm;
+    if (flag === 0 || flag === 1 || flag === "0" || flag === "1") {
+      // Se o usuário marcou nivel='admin', vale mesmo que tenha esquecido a flag.
+      tipo = Number(flag) === 1 || candidato.nivel === "admin"
+        ? "admin"
+        : "organizador";
+    } else {
+      tipo = candidato.nivel === "organizador" ? "organizador" : "admin";
+    }
+  }
+
+  const redirectTo =
+    tipo === "admin"
+      ? "/administrador.html"
+      : tipo === "organizador"
+        ? "/organizador.html"
+        : "/participante.html";
 
   return {
-    matricula: valido.linha.matricula,
-    nome: valido.linha.nome,
-    tipo: tipoUsuario,
-    redirectTo: valido.config.redirectTo,
-    fotoPerfil: valido.linha.foto_perfil || null,
+    matricula: candidato.matricula,
+    nome: candidato.nome,
+    tipo,
+    redirectTo,
+    fotoPerfil: candidato.foto_perfil || null,
   };
 }
 

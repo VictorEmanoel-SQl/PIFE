@@ -7,6 +7,7 @@ let controllerEventos = null;
 let debounceTimer = null;
 let termoAtual = "";
 let paginaAtual = 1;
+let modoMeus = false;
 
 function obterLista() {
   return document.getElementById("lista-eventos");
@@ -51,7 +52,7 @@ function criarCardEvento(ev) {
   card.className = "evento-card";
 
   const img = document.createElement("img");
-  img.src = ev.imagem_evento || "assets/fundo.png";
+  img.src = ev.imagem_evento || "assets/fundo-800.webp";
   img.alt = ev.titulo || "Imagem do evento";
   img.loading = "lazy";
   img.decoding = "async";
@@ -71,12 +72,11 @@ function criarCardEvento(ev) {
     : "";
 
   const campos = [
-    ["Categoria", ev.categoria],
+    ["Palestrante", ev.palestrante],
     ["Organizador", ev.organizador],
-    ["Data", `${data} — ${ev.hora_inicio || ""} às ${ev.hora_fim || ""}`],
+    ["Data", `${data} - ${ev.hora_inicio || ""} às ${ev.hora_fim || ""}`],
     ["Local", ev.local_eventos],
     ["Vagas", ev.numero_vagas],
-    ["Descrição", ev.descricao],
   ];
 
   campos.forEach(([rotulo, valor]) => {
@@ -89,9 +89,20 @@ function criarCardEvento(ev) {
   });
 
   card.appendChild(info);
+
+  card.setAttribute("role", "link");
+  card.tabIndex = 0;
+  card.style.cursor = "pointer";
+  const abrirEvento = () => {
+    window.location.href = "detalhes-evento-admin.html?evento_id=" + encodeURIComponent(ev.id || "");
+  };
+  card.addEventListener("click", abrirEvento);
+  card.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter") abrirEvento();
+  });
+
   return card;
 }
-
 function renderizarEventos(eventos) {
   const lista = obterLista();
   const vazio = obterEstadoVazio();
@@ -146,7 +157,7 @@ function renderizarPaginacao(pag) {
 
   paginacao.querySelectorAll("button[data-pagina]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      carregarEventos(Number(btn.dataset.pagina));
+      carregarEventos(Number(btn.dataset.pagina), modoMeus);
     });
   });
 }
@@ -168,7 +179,7 @@ function mostrarErroCarregamento(mensagem) {
     btn.textContent = "Recarregar";
     vazio.appendChild(btn);
   }
-  btn.onclick = () => carregarEventos(1);
+  btn.onclick = () => carregarEventos(1, modoMeus);
 }
 
 // ---------- Controle de requisições ----------
@@ -178,7 +189,7 @@ function criarController() {
   controller.temporizador = setTimeout(() => {
     controller.tempoEsgotado = true;
     controller.abort();
-  }, 10000);
+  }, 30000);
   controllerEventos = controller;
   return controller;
 }
@@ -188,13 +199,14 @@ function finalizarController(controller) {
   if (controllerEventos === controller) controllerEventos = null;
 }
 
-async function buscarEventos({ page = 1, busca = "" } = {}) {
+async function buscarEventos({ page = 1, busca = "", meus = false } = {}) {
   const controller = criarController();
   mostrarSkeletons();
 
   try {
     const params = new URLSearchParams({ page: String(page), limit: "12" });
     if (busca) params.set("busca", busca);
+    if (meus) params.set("meus", "1");
 
     const resposta = await fetch(`/eventos?${params.toString()}`, {
       credentials: "include", // envia o cookie de sessão
@@ -224,15 +236,15 @@ async function buscarEventos({ page = 1, busca = "" } = {}) {
   }
 }
 
-async function carregarEventos(page = 1) {
-  return buscarEventos({ page, busca: termoAtual });
+async function carregarEventos(page = 1, meus = modoMeus) {
+  return buscarEventos({ page, busca: termoAtual, meus });
 }
 
 function executarPesquisa(termo) {
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     termoAtual = (termo || "").trim();
-    carregarEventos(1);
+    carregarEventos(1, modoMeus);
   }, 300);
 }
 
@@ -262,10 +274,144 @@ async function carregarPerfil() {
   }
 }
 
+// ---------- Solicitações de criação de evento ----------
+function renderizarSolicitacoes(solicitacoes) {
+  const lista = obterLista();
+  const vazio = obterEstadoVazio();
+  if (!lista) return;
+
+  esconderSkeletons();
+  lista.innerHTML = "";
+
+  if (!solicitacoes.length) {
+    if (vazio) {
+      vazio.style.display = "block";
+      const p = vazio.querySelector("p");
+      if (p) p.textContent = "NÃO HÁ SOLICITAÇÕES PENDENTES";
+    }
+    return;
+  }
+
+  if (vazio) vazio.style.display = "none";
+
+  solicitacoes.forEach((sol) => {
+    const card = document.createElement("article");
+    card.className = "evento-card solicitacao-card";
+
+    const info = document.createElement("div");
+    info.className = "evento-info";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = sol.titulo || "Solicitação de evento";
+    info.appendChild(titulo);
+
+    [
+      ["Solicitante", sol.solicitante_nome || "—"],
+      ["Data", sol.data_evento || ""],
+      ["Local", sol.local_eventos || ""],
+      ["Descrição", sol.descricao || ""],
+    ].forEach(([rotulo, valor]) => {
+      const p = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = `${rotulo}: `;
+      p.append(strong, document.createTextNode(valor ?? ""));
+      info.appendChild(p);
+    });
+
+    const justificativa = document.createElement("input");
+    justificativa.type = "text";
+    justificativa.className = "justificativa";
+    justificativa.placeholder = "Justificativa (opcional, usada na rejeição)";
+    info.appendChild(justificativa);
+
+    const botoes = document.createElement("div");
+    botoes.className = "solicitacao-botoes";
+
+    const aprovar = document.createElement("button");
+    aprovar.type = "button";
+    aprovar.className = "btn-bounce";
+    aprovar.textContent = "Aprovar e criar evento";
+    aprovar.addEventListener("click", async () => {
+      if (!(await Popup.confirm(`Aprovar a criação do evento "${sol.titulo}"?`, { titulo: "Aprovar solicitação" }))) return;
+      try {
+        const resposta = await fetch(`/solicitacoes-evento/${encodeURIComponent(sol.id)}/aprovar`, {
+          method: "POST",
+          credentials: "include",
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Falha ao aprovar.");
+        await Popup.success("Evento criado com sucesso!", { titulo: "Solicitação aprovada" });
+        carregarSolicitacoes();
+      } catch (erro) {
+        await Popup.error(erro.message, { titulo: "Erro" });
+      }
+    });
+
+    const rejeitar = document.createElement("button");
+    rejeitar.type = "button";
+    rejeitar.className = "btn-bounce secundario";
+    rejeitar.textContent = "Rejeitar";
+    rejeitar.addEventListener("click", async () => {
+      if (!(await Popup.confirm(`Rejeitar a solicitação do evento "${sol.titulo}"?`, { titulo: "Rejeitar solicitação" }))) return;
+      try {
+        const resposta = await fetch(`/solicitacoes-evento/${encodeURIComponent(sol.id)}/rejeitar`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ justificativa: justificativa.value.trim() }),
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.success) throw new Error(resultado.message || "Falha ao rejeitar.");
+        await Popup.success("Solicitação rejeitada.", { titulo: "Solicitação rejeitada" });
+        carregarSolicitacoes();
+      } catch (erro) {
+        await Popup.error(erro.message, { titulo: "Erro" });
+      }
+    });
+
+    botoes.append(aprovar, rejeitar);
+    info.appendChild(botoes);
+    card.setAttribute("role", "link");
+  card.tabIndex = 0;
+  card.style.cursor = "pointer";
+  const abrirEvento = () => {
+    window.location.href = "detalhes-evento-admin.html?evento_id=" + encodeURIComponent(ev.id || "");
+  };
+  card.addEventListener("click", abrirEvento);
+  card.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter") abrirEvento();
+  });
+  card.appendChild(info);
+  lista.appendChild(card);
+  });
+}
+
+async function carregarSolicitacoes() {
+  const controller = criarController();
+  mostrarSkeletons();
+  try {
+    const resposta = await fetch("/solicitacoes-evento?status=pendente", {
+      credentials: "include",
+      signal: controller.signal,
+    });
+    const resultado = await resposta.json();
+    if (!resposta.ok || !resultado.success) {
+      throw new Error(resultado.message || "Falha ao buscar solicitações.");
+    }
+    renderizarSolicitacoes(resultado.solicitacoes || []);
+  } catch (erro) {
+    if (erro.name !== "AbortError" || controller.tempoEsgotado) {
+      mostrarErroCarregamento("ERRO AO CARREGAR SOLICITAÇÕES");
+    }
+  } finally {
+    finalizarController(controller);
+  }
+}
+
 // ---------- Inicialização ----------
 document.addEventListener("DOMContentLoaded", () => {
   carregarPerfil();
-  carregarEventos(1);
+  carregarEventos(1, modoMeus);
 
   const input = document.querySelector(".pesquisa input");
   const botao = document.querySelector(".pesquisa button");
@@ -282,24 +428,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const menuLinks = document.querySelectorAll(".menu nav a");
   const tituloPagina = document.querySelector(".conteudo h1");
+  const subtituloPagina = document.getElementById("subtitulo-pagina");
   const textoVazio = document.querySelector(".estado-vazio p");
 
   const abas = {
-    Eventos: { titulo: "Eventos mais recentes", vazio: "NÃO HÁ NENHUM EVENTO" },
+    Eventos: {
+      titulo: "Eventos",
+      subtitulo: "Eventos mais recentes",
+      vazio: "NÃO HÁ NENHUM EVENTO",
+    },
     "Meus eventos": {
-      titulo: "Meus eventos criados",
+      titulo: "Meus eventos",
+      subtitulo: "Eventos criados por você",
       vazio: "VOCÊ AINDA NÃO CRIOU NENHUM EVENTO",
     },
     "Minhas inscrições": {
       titulo: "Minhas inscrições",
+      subtitulo: "Eventos em que você se inscreveu",
       vazio: "VOCÊ NÃO ESTÁ INSCRITO EM NENHUM EVENTO",
     },
     "Meus certificados": {
       titulo: "Meus certificados",
+      subtitulo: "Certificados dos seus eventos",
       vazio: "VOCÊ AINDA NÃO POSSUI CERTIFICADOS",
     },
     Solicitações: {
       titulo: "Solicitações",
+      subtitulo: "Solicitações de criação de eventos",
       vazio: "VOCÊ NÃO POSSUI NENHUMA SOLICITAÇÃO",
     },
   };
@@ -326,14 +481,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (abas[chave]) {
         if (tituloPagina) tituloPagina.textContent = abas[chave].titulo;
+        if (subtituloPagina) subtituloPagina.textContent = abas[chave].subtitulo;
         if (textoVazio) textoVazio.textContent = abas[chave].vazio;
       }
 
       const lista = obterLista();
       if (chave === "Eventos") {
+        modoMeus = false;
         termoAtual = "";
         if (input) input.value = "";
-        carregarEventos(1);
+        carregarEventos(1, false);
+      } else if (chave === "Meus eventos") {
+        modoMeus = true;
+        termoAtual = "";
+        if (input) input.value = "";
+        carregarEventos(1, true);
+      } else if (chave === "Solicitações") {
+        if (controllerEventos) controllerEventos.abort();
+        const paginacao = document.getElementById("paginacao-eventos");
+        if (paginacao) paginacao.remove();
+        carregarSolicitacoes();
       } else if (lista) {
         if (controllerEventos) controllerEventos.abort();
         lista.innerHTML = "";
@@ -360,7 +527,7 @@ window.addEventListener("beforeunload", () => {
 
 // ---------- Modal / ações ----------
 function abrirPerfil() {
-  localStorage.setItem("paginaOrigem", "index.html");
+  localStorage.setItem("paginaOrigem", "administrador.html");
   const modal = document.getElementById("modalPerfil");
   if (modal) modal.style.display = "flex";
 }

@@ -1,34 +1,24 @@
 
-const btnMostrarSenha = document.getElementById("mostrar-senha");
 const inputSenha = document.getElementById("ocultar_senha");
-
-if (btnMostrarSenha && inputSenha) {
-    btnMostrarSenha.addEventListener("click", () => {
-        if (inputSenha.type === "password") {
-            inputSenha.type = "text";
-            btnMostrarSenha.setAttribute("aria-label", "Ocultar senha");
-        } else {
-            inputSenha.type = "password";
-            btnMostrarSenha.setAttribute("aria-label", "Mostrar senha");
-        }
-    });
-}
-
-
-const btnMostrarConfirmar = document.getElementById("mostrar-confirmar");
 const inputConfirmar = document.getElementById("confirmar");
 
-if (btnMostrarConfirmar && inputConfirmar) {
-    btnMostrarConfirmar.addEventListener("click", () => {
-        if (inputConfirmar.type === "password") {
-            inputConfirmar.type = "text";
-            btnMostrarConfirmar.setAttribute("aria-label", "Ocultar senha");
-        } else {
-            inputConfirmar.type = "password";
-            btnMostrarConfirmar.setAttribute("aria-label", "Mostrar senha");
-        }
+// Botões de olho: alterna password/text e troca o SVG (mesmo padrão de login.html)
+document.querySelectorAll(".campo-senha .icone-senha").forEach((botao) => {
+    const input = botao.parentElement.querySelector("input");
+    const iconimg = botao.parentElement.querySelector(".icone-senha img") || botao.querySelector("img");
+
+    if (!input || !iconimg) return;
+
+    botao.addEventListener("click", () => {
+        const visivel = input.type === "text";
+        input.type = visivel ? "password" : "text";
+        iconimg.src = visivel
+            ? "assets/icons/olhofechado.svg"
+            : "assets/icons/olhoaberto.svg";
+        botao.setAttribute("aria-label", visivel ? "Mostrar senha" : "Ocultar senha");
+        botao.setAttribute("aria-pressed", String(!visivel));
     });
-}
+});
 
 
 const matricula = document.getElementById("matricula");

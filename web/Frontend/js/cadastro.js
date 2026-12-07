@@ -2,6 +2,11 @@
 // cadastro.js — cadastro de participante/organizador com redirecionamento
 // ============================================================================
 
+// Regras usadas tanto na checklist visual quanto na validação do envio
+const TAMANHO_MINIMO_SENHA = 8;
+const REGEX_MAIUSCULA = /[A-Z]/;
+const REGEX_ESPECIAL = /[!@#$%^&*(),.?":{}|<>]/;
+
 document.addEventListener("DOMContentLoaded", () => {
   const formCadastro = document.getElementById("formCadastro");
   if (!formCadastro) {
@@ -11,6 +16,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const btnSubmit = formCadastro.querySelector('button[type="submit"]');
   const textoOriginal = btnSubmit ? btnSubmit.textContent : "Cadastrar";
+
+  // Checklist visual: usa exatamente as mesmas regras validadas no envio
+  const inputSenhaCheck = document.getElementById("ocultar_senha");
+  const inputConfirmarCheck = document.getElementById("confirmar");
+  const itensChecklist = document.querySelectorAll("#requisitos-senha .requisito-item");
+
+  function atualizarChecklistSenha() {
+    const senhaAtual = inputSenhaCheck ? inputSenhaCheck.value : "";
+    const confirmarAtual = inputConfirmarCheck ? inputConfirmarCheck.value : "";
+    const resultados = {
+      tamanho: senhaAtual.length >= TAMANHO_MINIMO_SENHA,
+      maiuscula: REGEX_MAIUSCULA.test(senhaAtual),
+      especial: REGEX_ESPECIAL.test(senhaAtual),
+      coincidem: senhaAtual.length > 0 && senhaAtual === confirmarAtual,
+    };
+
+    itensChecklist.forEach((item) => {
+      const ok = resultados[item.dataset.regra] === true;
+      item.classList.toggle("requisito-ok", ok);
+      item.classList.toggle("requisito-falta", !ok);
+      const icone = item.querySelector(".requisito-icone");
+      if (icone) icone.textContent = ok ? "✓" : "✗";
+    });
+  }
+
+  if (inputSenhaCheck) {
+    inputSenhaCheck.addEventListener("input", atualizarChecklistSenha);
+  }
+  if (inputConfirmarCheck) {
+    inputConfirmarCheck.addEventListener("input", atualizarChecklistSenha);
+  }
+  atualizarChecklistSenha();
 
   async function processarCadastro() {
     const inputSenhaEl = document.getElementById("ocultar_senha");
@@ -51,10 +88,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const data_nascimento = `${anoVal}-${mesVal.padStart(2, "0")}-${diaVal.padStart(2, "0")}`;
 
-    const regexMaiuscula = /[A-Z]/;
-    const regexEspecial = /[!@#$%^&*(),.?":{}|<>]/;
+    const regexMaiuscula = REGEX_MAIUSCULA;
+    const regexEspecial = REGEX_ESPECIAL;
 
-    if (senha.length < 8) {
+    if (senha.length < TAMANHO_MINIMO_SENHA) {
       await Popup.alert("A senha deve conter no mínimo 8 caracteres.", {
         titulo: "Senha fraca",
       });
@@ -91,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    const timer = setTimeout(() => controller.abort(), 30000);
 
     try {
       const response = await fetch(endpoint, {

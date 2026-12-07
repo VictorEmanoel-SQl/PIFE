@@ -83,7 +83,7 @@ body {
             rgba(0, 100, 35, 0.72),
             rgba(0, 100, 35, 0.72)
         ),
-     url("../assets/fundo.png");
+     url("../assets/fundo-800.webp");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -264,6 +264,67 @@ h1 {
     justify-content: center;
 }
 
+.mostrar-senha img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+}
+
+.mostrar-senha:hover {
+    opacity: 0.7;
+}
+
+/* =========================
+   CHECKLIST DE REQUISITOS DA SENHA
+========================= */
+
+.senha-requisitos {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 14px;
+}
+
+.requisito-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.requisito-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.requisito-falta {
+    color: #ffe3e3;
+}
+.requisito-falta .requisito-icone {
+    background-color: #ffffff;
+    color: #b00020;
+}
+
+.requisito-ok {
+    color: #d8f5dc;
+}
+.requisito-ok .requisito-icone {
+    background-color: #ffffd8;
+    color: #17651c;
+}
+
 /* =========================
    SELECT
 ========================= */
@@ -439,6 +500,11 @@ h1 {
         height: 47px;
         font-size: 14px;
         border-radius: 12px;
+    }
+
+    .senha-requisitos {
+        font-size: 12px;
+        gap: 4px 10px;
     }
 
     .btn-entrar {

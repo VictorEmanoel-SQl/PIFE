@@ -61,10 +61,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const resultado = await response.json();
 
       if (response.ok && resultado.success) {
+        const perfilAtual = localStorage.getItem("tipoUsuario");
+        const destino = perfilAtual === "admin" ? "administrador.html" : "organizador.html";
         await Popup.success(resultado.message, {
           titulo: "Administrador cadastrado!",
           okText: "Voltar ao Painel",
-          redirectTo: "organizador.html",
+          redirectTo: destino,
         });
       } else {
         await Popup.error(resultado.message || "Não foi possível cadastrar o administrador.");

@@ -1,3 +1,8 @@
+// Regras usadas tanto na checklist visual quanto na validação do envio
+const TAMANHO_MINIMO_SENHA = 8;
+const REGEX_MAIUSCULA = /[A-Z]/;
+const REGEX_ESPECIAL = /[!@#$%^&*(),.?":{}|<>]/;
+
 document.addEventListener("DOMContentLoaded", () => {
   const inputMatricula = document.getElementById("matricula");
   if (inputMatricula) {
@@ -5,6 +10,13 @@ document.addEventListener("DOMContentLoaded", () => {
       e.target.value = e.target.value.replace(/\D/g, "").slice(0, 14);
     });
   }
+
+  // A checklist também reage ao campo de confirmação
+  const inputConfirmar = document.getElementById("confirmarSenha");
+  if (inputConfirmar) {
+    inputConfirmar.addEventListener("input", senha);
+  }
+  senha();
 });
 
 function obterDestinoRetorno() {
@@ -17,34 +29,48 @@ function obterDestinoRetorno() {
 
 function senha() {
   const inputSenha = document.getElementById("novaSenha");
-  if (!inputSenha) return;
+  const inputConfirmar = document.getElementById("confirmarSenha");
 
-  const valor = inputSenha.value;
-  const elEspecial = document.getElementById("simboloEspecial");
-  const elMaiuscula = document.getElementById("letraMaiuscula");
-  const elQuantidade = document.getElementById("quantidade");
+  const valor = inputSenha ? inputSenha.value : "";
+  const confirmacao = inputConfirmar ? inputConfirmar.value : "";
 
-  const temEspecial = /[!@#$%^&*(),.?":{}|<>]/;
-  const temMaiuscula = /[A-Z]/;
-  const temTamanhoMinimo = valor.length >= 8;
+  // IDs antigos mantidos para compatibilidade com o código existente
+  const resultados = {
+    simboloEspecial: REGEX_ESPECIAL.test(valor),
+    letraMaiuscula: REGEX_MAIUSCULA.test(valor),
+    quantidade: valor.length >= TAMANHO_MINIMO_SENHA,
+    senhasCoincidem: valor.length > 0 && valor === confirmacao,
+  };
 
-  if (elEspecial) elEspecial.classList.toggle("requisito-ok", temEspecial.test(valor));
-  if (elMaiuscula) elMaiuscula.classList.toggle("requisito-ok", temMaiuscula.test(valor));
-  if (elQuantidade) elQuantidade.classList.toggle("requisito-ok", temTamanhoMinimo);
+  Object.entries(resultados).forEach(([id, ok]) => {
+    const item = document.getElementById(id);
+    if (!item) return;
+
+    item.classList.toggle("requisito-ok", ok);
+    item.classList.toggle("requisito-falta", !ok);
+
+    const icone = item.querySelector(".requisito-icone");
+    if (icone) icone.textContent = ok ? "✓" : "✗";
+  });
 }
 
 function mostrarSenha(idInput, idOlho) {
   const input = document.getElementById(idInput);
-  const olho = document.getElementById(idOlho);
+  const botao = document.getElementById(idOlho);
 
-  if (!input || !olho) return;
-  if (input.type === "password") {
-    input.type = "text";
-    olho.textContent = ".";
-  } else {
-    input.type = "password";
-    olho.textContent = "◉";
+  if (!input || !botao) return;
+
+  const iconimg = botao.parentElement.querySelector(".icone-senha img") || botao.querySelector("img");
+  const visivel = input.type === "text";
+
+  input.type = visivel ? "password" : "text";
+  if (iconimg) {
+    iconimg.src = visivel
+      ? "assets/icons/olhofechado.svg"
+      : "assets/icons/olhoaberto.svg";
   }
+  botao.setAttribute("aria-label", visivel ? "Mostrar senha" : "Ocultar senha");
+  botao.setAttribute("aria-pressed", String(!visivel));
 }
 
 async function salvarSenha(event) {
@@ -68,9 +94,9 @@ async function salvarSenha(event) {
     return;
   }
 
-  const temEspecial = /[!@#$%^&*(),.?":{}|<>]/;
-  const temMaiuscula = /[A-Z]/;
-  const temTamanhoMinimo = novaSenha.length >= 8;
+  const temEspecial = REGEX_ESPECIAL;
+  const temMaiuscula = REGEX_MAIUSCULA;
+  const temTamanhoMinimo = novaSenha.length >= TAMANHO_MINIMO_SENHA;
 
   if (!temTamanhoMinimo) {
     await Popup.alert("A senha precisa ter no mínimo 8 caracteres.");
@@ -100,7 +126,7 @@ async function salvarSenha(event) {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
+  const timer = setTimeout(() => controller.abort(), 30000);
 
   try {
     const response = await fetch("/reset-senha", {

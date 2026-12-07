@@ -170,6 +170,136 @@ button:disabled {
   transition: transform 0.1s;
 }
 
+/* ---------- Descrição longa: 3 linhas + "Ler mais" ---------- */
+.descricao-limitada {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.descricao-limitada.descricao-aberta {
+  display: block;
+  overflow: visible;
+}
+
+.ler-mais {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-primaria);
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.ler-mais:hover {
+  color: var(--cor-primaria-escura);
+}
+
+/* Menu de perfil: texto maior e fundo desfocado atrás do modal */
+.modal-fundo {
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  background-color: rgba(0, 0, 0, 0.25) !important;
+}
+
+.opcao-perfil {
+  font-size: 18px !important;
+  font-weight: 500 !important;
+}
+
+.opcao-perfil.sair {
+  color: #c52b2b !important;
+  font-size: 20px !important;
+  font-weight: bold !important;
+}
+
+.opcao-perfil.sair i {
+  color: #c52b2b !important;
+}
+
+/* Ícones do menu de perfil: tamanho fixo, mesmo se o SVG tiver
+   atributos width/height grandes (ex.: 800px). */
+.opcao-perfil img.icone-svg,
+.modal-conteudo img.icone-svg,
+.icone-svg {
+  width: 20px !important;
+  height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  flex: 0 0 20px !important;
+  object-fit: contain;
+}
+
+/* Botão de perfil no cabeçalho com ícone maior e consistente. */
+.cabecalho .perfil {
+  font-size: 28px !important;
+}
+
+/* Foto de perfil no cabeçalho sempre dentro do círculo. */
+.perfil img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  border-radius: 50% !important;
+  object-fit: cover;
+}
+
+/* Solicitações de criação de evento (dashboard do administrador) */
+.solicitacao-card .justificativa {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--cor-linha);
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.solicitacao-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.solicitacao-botoes button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cor-primaria);
+  color: var(--cor-branca);
+  font-weight: bold;
+}
+
+.solicitacao-botoes button.secundario {
+  background: #fff;
+  color: #b51f1f;
+  border: 1px solid #c52b2b;
+}
+
+/* Link de acesso às telas de evento a partir dos cards dos dashboards */
+.card-acao {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--cor-primaria);
+  color: var(--cor-branca);
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.card-acao:hover {
+  background: var(--cor-primaria-escura);
+}
+
 /* ---------- Paginação ---------- */
 .paginacao {
   display: flex;

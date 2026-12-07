@@ -97,7 +97,15 @@ if (isMainThread) {
     },
   };
 } else {
-  const bcrypt = require("bcrypt");
+  // bcrypt nativo é mais rápido; bcryptjs é fallback se o módulo nativo
+  // não puder ser carregado no worker (plataforma/dependência ausente).
+  let bcrypt;
+  try {
+    bcrypt = require("bcrypt");
+  } catch (erro) {
+    console.warn("[bcrypt worker] usando bcryptjs:", erro && erro.message);
+    bcrypt = require("bcryptjs");
+  }
   const custoPadrao = (workerData && workerData.custo) || 10;
 
   parentPort.on("message", async ({ op, senha, hash: hashArmazenado, custo }) => {

@@ -7,6 +7,7 @@ let controllerEventos = null;
 let debounceTimer = null;
 let termoAtual = "";
 let paginaAtual = 1;
+let modoMeus = false;
 
 function obterLista() {
   return document.getElementById("lista-eventos");
@@ -51,7 +52,7 @@ function criarCardEvento(ev) {
   card.className = "evento-card";
 
   const img = document.createElement("img");
-  img.src = ev.imagem_evento || "assets/fundo.png";
+  img.src = ev.imagem_evento || "assets/fundo-800.webp";
   img.alt = ev.titulo || "Imagem do evento";
   img.loading = "lazy";
   img.decoding = "async";
@@ -71,12 +72,11 @@ function criarCardEvento(ev) {
     : "";
 
   const campos = [
-    ["Categoria", ev.categoria],
+    ["Palestrante", ev.palestrante],
     ["Organizador", ev.organizador],
-    ["Data", `${data} — ${ev.hora_inicio || ""} às ${ev.hora_fim || ""}`],
+    ["Data", `${data} - ${ev.hora_inicio || ""} às ${ev.hora_fim || ""}`],
     ["Local", ev.local_eventos],
     ["Vagas", ev.numero_vagas],
-    ["Descrição", ev.descricao],
   ];
 
   campos.forEach(([rotulo, valor]) => {
@@ -89,9 +89,20 @@ function criarCardEvento(ev) {
   });
 
   card.appendChild(info);
+
+  card.setAttribute("role", "link");
+  card.tabIndex = 0;
+  card.style.cursor = "pointer";
+  const abrirEvento = () => {
+    window.location.href = "detalhes-evento-admin.html?evento_id=" + encodeURIComponent(ev.id || "");
+  };
+  card.addEventListener("click", abrirEvento);
+  card.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter") abrirEvento();
+  });
+
   return card;
 }
-
 function renderizarEventos(eventos) {
   const lista = obterLista();
   const vazio = obterEstadoVazio();
@@ -146,7 +157,7 @@ function renderizarPaginacao(pag) {
 
   paginacao.querySelectorAll("button[data-pagina]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      carregarEventos(Number(btn.dataset.pagina));
+      carregarEventos(Number(btn.dataset.pagina), modoMeus);
     });
   });
 }
@@ -168,7 +179,7 @@ function mostrarErroCarregamento(mensagem) {
     btn.textContent = "Recarregar";
     vazio.appendChild(btn);
   }
-  btn.onclick = () => carregarEventos(1);
+  btn.onclick = () => carregarEventos(1, modoMeus);
 }
 
 // ---------- Controle de requisições ----------
@@ -178,7 +189,7 @@ function criarController() {
   controller.temporizador = setTimeout(() => {
     controller.tempoEsgotado = true;
     controller.abort();
-  }, 10000);
+  }, 30000);
   controllerEventos = controller;
   return controller;
 }
@@ -188,13 +199,14 @@ function finalizarController(controller) {
   if (controllerEventos === controller) controllerEventos = null;
 }
 
-async function buscarEventos({ page = 1, busca = "" } = {}) {
+async function buscarEventos({ page = 1, busca = "", meus = false } = {}) {
   const controller = criarController();
   mostrarSkeletons();
 
   try {
     const params = new URLSearchParams({ page: String(page), limit: "12" });
     if (busca) params.set("busca", busca);
+    if (meus) params.set("meus", "1");
 
     const resposta = await fetch(`/eventos?${params.toString()}`, {
       credentials: "include", // envia o cookie de sessão
@@ -224,15 +236,15 @@ async function buscarEventos({ page = 1, busca = "" } = {}) {
   }
 }
 
-async function carregarEventos(page = 1) {
-  return buscarEventos({ page, busca: termoAtual });
+async function carregarEventos(page = 1, meus = modoMeus) {
+  return buscarEventos({ page, busca: termoAtual, meus });
 }
 
 function executarPesquisa(termo) {
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     termoAtual = (termo || "").trim();
-    carregarEventos(1);
+    carregarEventos(1, modoMeus);
   }, 300);
 }
 
@@ -265,7 +277,7 @@ async function carregarPerfil() {
 // ---------- Inicialização ----------
 document.addEventListener("DOMContentLoaded", () => {
   carregarPerfil();
-  carregarEventos(1);
+  carregarEventos(1, modoMeus);
 
   const input = document.querySelector(".pesquisa input");
   const botao = document.querySelector(".pesquisa button");
@@ -326,9 +338,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const lista = obterLista();
       if (chave === "Eventos") {
+        modoMeus = false;
         termoAtual = "";
         if (input) input.value = "";
-        carregarEventos(1);
+        carregarEventos(1, false);
+      } else if (chave === "Meus eventos") {
+        modoMeus = true;
+        termoAtual = "";
+        if (input) input.value = "";
+        carregarEventos(1, true);
       } else if (lista) {
         if (controllerEventos) controllerEventos.abort();
         lista.innerHTML = "";

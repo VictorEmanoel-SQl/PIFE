@@ -62,7 +62,7 @@ async function salvarFoto(event) {
 
   if (controllerFoto) controllerFoto.abort();
   controllerFoto = new AbortController();
-  const timer = setTimeout(() => controllerFoto.abort(), 10000);
+  const timer = setTimeout(() => controllerFoto.abort(), 60000);
 
   if (botao) {
     botao.disabled = true;

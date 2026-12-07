@@ -7,6 +7,7 @@ let controllerEventos = null;
 let debounceTimer = null;
 let termoAtual = "";
 let paginaAtual = 1;
+let abaAtual = "Eventos";
 
 function obterLista() {
   return document.getElementById("lista-eventos");
@@ -51,7 +52,7 @@ function criarCardEvento(ev) {
   card.className = "evento-card";
 
   const img = document.createElement("img");
-  img.src = ev.imagem_evento || "assets/fundo.png";
+  img.src = ev.imagem_evento || "assets/fundo-800.webp";
   img.alt = ev.titulo || "Imagem do evento";
   img.loading = "lazy";
   img.decoding = "async";
@@ -71,12 +72,11 @@ function criarCardEvento(ev) {
     : "";
 
   const campos = [
-    ["Categoria", ev.categoria],
+    ["Palestrante", ev.palestrante],
     ["Organizador", ev.organizador],
-    ["Data", `${data} — ${ev.hora_inicio || ""} às ${ev.hora_fim || ""}`],
+    ["Data", `${data} - ${ev.hora_inicio || ""} às ${ev.hora_fim || ""}`],
     ["Local", ev.local_eventos],
     ["Vagas", ev.numero_vagas],
-    ["Descrição", ev.descricao],
   ];
 
   campos.forEach(([rotulo, valor]) => {
@@ -89,10 +89,24 @@ function criarCardEvento(ev) {
   });
 
   card.appendChild(info);
+
+  card.setAttribute("role", "link");
+  card.tabIndex = 0;
+  card.style.cursor = "pointer";
+  const abrirEvento = () => {
+    window.location.href = "evento-atividades.html?evento_id=" + encodeURIComponent(ev.id || "");
+  };
+  card.addEventListener("click", abrirEvento);
+  card.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter") abrirEvento();
+  });
+
   return card;
 }
-
-function renderizarEventos(eventos) {
+function renderizarEventos(
+  eventos,
+  mensagemVazia = "NENHUM EVENTO ENCONTRADO"
+) {
   const lista = obterLista();
   const vazio = obterEstadoVazio();
   if (!lista) return;
@@ -100,11 +114,13 @@ function renderizarEventos(eventos) {
   esconderSkeletons();
   lista.innerHTML = "";
 
+  if (vazio) vazio.querySelectorAll(".btn-recarregar").forEach((b) => b.remove());
+
   if (!eventos.length) {
     if (vazio) {
       vazio.style.display = "block";
       const p = vazio.querySelector("p");
-      if (p) p.textContent = "NENHUM EVENTO ENCONTRADO";
+      if (p) p.textContent = mensagemVazia;
     }
     return;
   }
@@ -168,7 +184,15 @@ function mostrarErroCarregamento(mensagem) {
     btn.textContent = "Recarregar";
     vazio.appendChild(btn);
   }
-  btn.onclick = () => carregarEventos(1);
+  btn.onclick = () => recarregarAbaAtual();
+}
+
+function recarregarAbaAtual() {
+  if (abaAtual === "Minhas inscrições") {
+    carregarInscricoes();
+  } else {
+    carregarEventos(1);
+  }
 }
 
 // ---------- Controle de requisições ----------
@@ -178,7 +202,7 @@ function criarController() {
   controller.temporizador = setTimeout(() => {
     controller.tempoEsgotado = true;
     controller.abort();
-  }, 10000);
+  }, 30000);
   controllerEventos = controller;
   return controller;
 }
@@ -224,14 +248,113 @@ async function buscarEventos({ page = 1, busca = "" } = {}) {
 }
 
 async function carregarEventos(page = 1) {
+  if (abaAtual !== "Eventos") return;
   return buscarEventos({ page, busca: termoAtual });
+}
+
+// ---------- Minhas inscrições (dados reais do banco) ----------
+function filtrarEventosInscritos(eventos, busca) {
+  const termo = String(busca || "").trim().toLowerCase();
+  if (!termo) return eventos;
+
+  return eventos.filter((ev) =>
+    [ev.titulo, ev.palestrante, ev.organizador, ev.local_eventos].some(
+      (valor) => String(valor ?? "").toLowerCase().includes(termo)
+    )
+  );
+}
+
+async function carregarInscricoes(busca = termoAtual) {
+  if (abaAtual !== "Minhas inscrições") return;
+
+  const controller = criarController();
+  mostrarSkeletons();
+
+  try {
+    const resposta = await fetch("/inscricoes/me", {
+      credentials: "include",
+      signal: controller.signal,
+      cache: "no-store",
+    });
+
+    let resultado = null;
+    try {
+      resultado = await resposta.json();
+    } catch (erro) {
+      // Resposta sem JSON: tratado como falha abaixo.
+    }
+
+    if (!resposta.ok || !resultado || !resultado.success) {
+      throw new Error(
+        (resultado && resultado.message) || "Falha ao carregar suas inscrições."
+      );
+    }
+
+    const ids = [
+      ...new Set(
+        (resultado.inscricoes || [])
+          .map((item) => item.evento_id)
+          .filter((id) => id !== null && id !== undefined)
+      ),
+    ];
+
+    if (!ids.length) {
+      renderizarEventos([], "VOCÊ NÃO ESTÁ INSCRITO EM NENHUM EVENTO");
+      renderizarPaginacao(null);
+      return;
+    }
+
+    // /eventos é paginado; buscar cada evento inscrito diretamente evita
+    // perder inscrições que estejam em páginas não carregadas.
+    const eventos = await Promise.all(
+      ids.map(async (eventoId) => {
+        try {
+          const respostaEvento = await fetch(
+            `/eventos/${encodeURIComponent(eventoId)}`,
+            {
+              credentials: "include",
+              signal: controller.signal,
+              cache: "no-store",
+            }
+          );
+          const dados = await respostaEvento.json();
+          return respostaEvento.ok && dados.success && dados.evento
+            ? dados.evento
+            : null;
+        } catch (erro) {
+          if (erro.name === "AbortError") throw erro;
+          return null;
+        }
+      })
+    );
+
+    renderizarEventos(filtrarEventosInscritos(eventos.filter(Boolean), busca));
+    renderizarPaginacao(null);
+  } catch (erro) {
+    if (erro.name === "AbortError") {
+      if (controller.tempoEsgotado) {
+        mostrarErroCarregamento("A busca demorou demais. Tente novamente.");
+      }
+      return;
+    }
+    console.error("Erro ao carregar inscrições:", erro);
+    mostrarErroCarregamento(
+      erro.message || "ERRO AO CARREGAR SUAS INSCRIÇÕES"
+    );
+  } finally {
+    finalizarController(controller);
+  }
 }
 
 function executarPesquisa(termo) {
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     termoAtual = (termo || "").trim();
-    carregarEventos(1);
+    if (abaAtual === "Minhas inscrições") {
+      carregarInscricoes(termoAtual);
+    } else {
+      carregarEventos(1);
+    }
   }, 300);
 }
 
@@ -311,11 +434,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (textoVazio) textoVazio.textContent = abas[chave].vazio;
       }
 
+      abaAtual = chave;
       const lista = obterLista();
       if (chave === "Eventos") {
         termoAtual = "";
         if (input) input.value = "";
         carregarEventos(1);
+      } else if (chave === "Minhas inscrições") {
+        termoAtual = "";
+        if (input) input.value = "";
+        carregarInscricoes();
       } else if (lista) {
         if (controllerEventos) controllerEventos.abort();
         lista.innerHTML = "";

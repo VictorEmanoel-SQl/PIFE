@@ -145,6 +145,65 @@ body {
     display: none;
     position: absolute;
     inset: 0;
+    transform-origin: center center;
+}
+
+/* Editor de enquadramento da imagem do evento */
+.editor-imagem {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.area-recorte {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.controles-imagem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.controles-imagem > label {
+    width: 100%;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.controles-imagem input[type="range"] {
+    flex: 1;
+    min-width: 120px;
+}
+
+.controles-imagem small {
+    width: 100%;
+    font-size: 12px;
+    color: #555;
+}
+
+.botoes-posicao {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.botoes-posicao button {
+    padding: 6px 9px;
+    border: 1px solid #718b70;
+    border-radius: 7px;
+    background: #fff;
+    color: #205c1d;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botoes-posicao button:hover {
+    background: #eaf2e8;
 }
 
 .campos-principais {
@@ -205,8 +264,49 @@ body {
 
 .aviso {
     margin-top: 25px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid #718b70;
+    border-radius: 12px;
+    background: #f5f8f2;
+    cursor: pointer;
+}
+
+.aviso input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    accent-color: #17651c;
+    cursor: pointer;
+    flex: none;
+}
+
+.aviso input[type="checkbox"]:checked + .texto-aviso strong {
+    color: #17651c;
+}
+
+.aviso input[type="checkbox"]:checked + .texto-aviso small {
+    color: #17651c;
+}
+
+.texto-aviso {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.texto-aviso strong {
     font-size: 20px;
-    color: #666;
+    color: #17651c;
+    transition: color 0.2s;
+}
+
+.texto-aviso small {
+    font-size: 15px;
+    color: #555;
+    transition: color 0.2s;
 }
 
 /* BOTÕES */
@@ -340,8 +440,15 @@ body {
     }
 
     .aviso {
-        font-size: 15px;
-        line-height: 1.5;
+        padding: 12px;
+    }
+
+    .texto-aviso strong {
+        font-size: 17px;
+    }
+
+    .texto-aviso small {
+        font-size: 13px;
     }
 
     .botoes {

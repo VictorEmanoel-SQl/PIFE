@@ -23,8 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (btnVoltar) {
         btnVoltar.addEventListener("click", () => {
-            // Ação do botão voltar (ex: voltar para o login ou página anterior)
-            window.history.back();
+            window.location.href = "login.html"; // Redireciona para a página inicial
         });
     }
 });
