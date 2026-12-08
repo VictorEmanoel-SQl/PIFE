@@ -986,7 +986,13 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
       })),
     });
   } catch (erro) {
-    return enviarErro(res, 500, "Erro ao carregar inscrições do evento", erro);
+    console.error("Erro ao carregar inscrições do evento:", erro);
+    return res.status(500).json({
+      success: false,
+      message: "Erro ao carregar inscrições do evento",
+      detalhe: erro.message || String(erro),
+      code: erro.code || null,
+    });
   }
 });
 

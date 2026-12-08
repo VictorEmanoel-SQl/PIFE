@@ -66,6 +66,7 @@
         try {
           const corpo = await resposta.json();
           if (corpo && corpo.message) detalhe = ` (${corpo.message})`;
+          if (corpo && corpo.detalhe) detalhe += ` [${corpo.detalhe}]`;
         } catch (erro) {
           detalhe = " (resposta não é JSON)";
         }
