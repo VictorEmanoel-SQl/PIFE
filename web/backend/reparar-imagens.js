@@ -2,36 +2,25 @@
 // reparar-imagens.js — diagnóstico dos caminhos de imagem de eventos antigos.
 //
 // Uso:
-//   node web/backend/reparar-imagens.js        # só mostra o diagnóstico
-//   node web/backend/reparar-imagens.js --fix  # corrige os caminhos no banco
+//   node web/backend/reparar-imagens.js             # só diagnostica
+//   node web/backend/reparar-imagens.js --fix       # corrige os caminhos
+//   node web/backend/reparar-imagens.js --limpar    # remove caminhos quebrados
 //
-// Para cada evento/solicitação, verifica se o arquivo indicado em imagem_evento
-// existe em web/uploads. Se existir, o valor é normalizado para /uploads/arquivo.
-// Se não existir, o evento precisa ter a imagem reenviada (ou o Cloudinary
-// configurado): nenhum caminho no código consegue mostrar um arquivo ausente.
+// Usa a mesma conexão do aplicativo, então funciona tanto com DB_HOST quanto
+// com MYSQL_URL/DATABASE_URL ( Railway, Render etc. ).
 // ============================================================================
-
-require("dotenv").config({ path: require("path").join(__dirname, "../../.env") });
 
 const fs = require("fs");
 const path = require("path");
-const mysql = require("mysql2/promise");
+const db = require("./node_connectionBD");
 
 const pastaUploads = path.join(__dirname, "../uploads");
 const aplicarCorrecao = process.argv.includes("--fix");
 const limparQuebradas = process.argv.includes("--limpar");
 
 async function main() {
-  const conexao = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME,
-  });
-
   for (const tabela of ["eventos", "solicitacoes_evento"]) {
-    const [linhas] = await conexao.query(
+    const linhas = await db.queryAsync(
       `SELECT id, titulo, imagem_evento FROM ${tabela} ORDER BY id`,
     );
 
@@ -57,6 +46,7 @@ async function main() {
         path.join(pastaUploads, "eventos", nomeArquivo),
       ];
       const encontrado = candidatos.find((caminho) => fs.existsSync(caminho));
+
       if (encontrado) {
         const relativo = path
           .relative(pastaUploads, encontrado)
@@ -68,7 +58,7 @@ async function main() {
         } else {
           console.log(`${prefixo}: corrigir ${texto} -> ${correto}`);
           if (aplicarCorrecao) {
-            await conexao.query(
+            await db.queryAsync(
               `UPDATE ${tabela} SET imagem_evento = ? WHERE id = ?`,
               [correto, linha.id],
             );
@@ -77,7 +67,7 @@ async function main() {
       } else {
         console.log(`${prefixo}: ARQUIVO AUSENTE (${nomeArquivo}) -> ${texto}`);
         if (limparQuebradas) {
-          await conexao.query(
+          await db.queryAsync(
             `UPDATE ${tabela} SET imagem_evento = NULL WHERE id = ?`,
             [linha.id],
           );
@@ -87,7 +77,7 @@ async function main() {
     }
   }
 
-  await conexao.end();
+  await new Promise((resolve) => db.end(resolve));
   if (!aplicarCorrecao && !limparQuebradas) {
     console.log("\nPara corrigir caminhos: node web/backend/reparar-imagens.js --fix");
     console.log("Para limpar imagens quebradas: node web/backend/reparar-imagens.js --limpar");
@@ -95,6 +85,6 @@ async function main() {
 }
 
 main().catch((erro) => {
-  console.error("Erro:", erro.message);
+  console.error("Erro:", erro.code || "", erro.message || erro);
   process.exitCode = 1;
 });
