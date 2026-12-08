@@ -5,6 +5,7 @@
   let ocultos = [];
   let presencas = {};
   let termo = "";
+  let erroCarregamento = "";
 
   // Inscrições vêm do banco; presença/adições manuais continuam locais.
   const CHAVE_PRESENCAS = `presencaStatusEvento_${id || "geral"}`;
@@ -41,11 +42,25 @@
   }
 
   async function carregarParticipantes() {
+    erroCarregamento = "";
     try {
       const resposta = await fetch(
         `/eventos/${encodeURIComponent(id)}/inscricoes`,
         { credentials: "include", cache: "no-store" },
       );
+      if (resposta.status === 401) {
+        throw new Error("Sessão expirada. Faça login novamente.");
+      }
+      if (resposta.status === 403) {
+        throw new Error(
+          "Acesso negado. Abra esta tela como organizador ou administrador.",
+        );
+      }
+      if (resposta.status === 404) {
+        throw new Error(
+          "O servidor ainda não tem a rota de inscrições. Reinicie o backend.",
+        );
+      }
       if (!resposta.ok) throw new Error("Falha ao carregar inscrições.");
 
       const dados = await resposta.json();
@@ -69,6 +84,8 @@
       participantes = [...porMatricula.values()];
     } catch (erro) {
       console.warn("Não foi possível carregar as inscrições:", erro);
+      erroCarregamento =
+        erro.message || "Não foi possível carregar as inscrições.";
       participantes = [];
     }
   }
@@ -153,6 +170,14 @@
     if (!lista) return;
     lista.innerHTML = "";
     atualizarContadores();
+
+    if (erroCarregamento) {
+      const aviso = document.createElement("p");
+      aviso.className = "erro-carregamento";
+      aviso.textContent = erroCarregamento;
+      lista.appendChild(aviso);
+      return;
+    }
 
     const filtrados = listaCompleta().filter((participante) =>
       `${participante.nome || ""} ${participante.email || ""}`

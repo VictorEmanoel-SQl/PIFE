@@ -163,6 +163,12 @@
   padding: 30px 0;
 }
 
+.lista-participantes > p.erro-carregamento {
+  color: #b51f1f;
+  font-size: 17px;
+  font-weight: bold;
+}
+
 .participante {
   display: flex;
   align-items: center;
