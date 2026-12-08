@@ -8,7 +8,8 @@
     <script src="js/auth-guard.js?v=8"></script>
     <link rel="preload" href="css/base.css?v=9" as="style" />
     <link rel="stylesheet" href="css/base.css?v=9" />
-    <link rel="stylesheet" href="css/organizador.css?v=8" />
+    <link rel="stylesheet" href="css/organizador.css?v=9" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
   </head>
   <body>
@@ -24,7 +25,7 @@
       <div class="acoes">
         <div class="pesquisa">
           <input type="text" placeholder="Pesquisar Eventos" aria-label="Pesquisar eventos" />
-          <button type="button" aria-label="Pesquisar" class="btn-bounce">⌕</button>
+          <button type="button" aria-label="Pesquisar" class="btn-bounce"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         </div>
 
         <button class="perfil" onclick="abrirPerfil()" aria-label="Perfil">
@@ -37,7 +38,7 @@
             alt="Foto de perfil"
             style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; display: none;"
           />
-          <i id="iconeUsuarioPadraoCabecalho" aria-hidden="true">♙</i>
+          <i id="iconeUsuarioPadraoCabecalho" class="fa-regular fa-user" aria-hidden="true"></i>
         </button>
       </div>
     </header>
@@ -45,12 +46,12 @@
     <div class="layout">
       <aside class="menu">
         <nav>
-          <a href="#" class="ativo"><span>▣</span> Eventos</a>
-          <a href="#"><span>▦</span> Meus eventos</a>
-          <a href="#"><span>⊞</span> Criar novo evento</a>
+          <a href="#" class="ativo"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Eventos</a>
+          <a href="#"><i class="fa-solid fa-grip" aria-hidden="true"></i> Meus eventos</a>
+          <a href="#"><i class="fa-solid fa-square-plus" aria-hidden="true"></i> Criar novo evento</a>
           <div class="separador-nav"></div>
-          <a href="#"><span>♙</span> Certificados</a>
-          <a href="#"><span>☑</span> Minhas inscrições</a>
+          <a href="#"><i class="fa-solid fa-medal" aria-hidden="true"></i> Certificados</a>
+          <a href="#"><i class="fa-regular fa-square-check" aria-hidden="true"></i> Minhas inscrições</a>
         </nav>
         <div class="linha-menu"></div>
       </aside>
@@ -88,7 +89,7 @@
           <p>NÃO HÁ NENHUM EVENTO</p>
         </div>
 
-        <button class="voltar-topo" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Voltar ao topo">↑</button>
+        <button class="voltar-topo" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Voltar ao topo"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
       </main>
     </div>
 
@@ -105,16 +106,16 @@
       </div>
       <div class="contato">
         <h3>Contato</h3>
-        <p>◎ suporte@portalifce.com</p>
-        <p>♧ (88) 9 4002-8922</p>
-        <p>➤ Rua João Pessoa, 123, Cedro-CE</p>
+        <p><i class="fa-regular fa-envelope" aria-hidden="true"></i> suporte@portalifce.com</p>
+        <p><i class="fa-solid fa-phone" aria-hidden="true"></i> (88) 9 4002-8922</p>
+        <p><i class="fa-solid fa-location-arrow" aria-hidden="true"></i> Rua João Pessoa, 123, Cedro-CE</p>
       </div>
       <div class="desenvolvedores">
         <h3>Desenvolvedores</h3>
-        <p>♙ Alisson</p>
-        <p>♙ Ana Clara</p>
-        <p>♙ João Vitor</p>
-        <p>♙ Victor Emanoel</p>
+        <p><i class="fa-regular fa-user" aria-hidden="true"></i> Alisson</p>
+        <p><i class="fa-regular fa-user" aria-hidden="true"></i> Ana Clara</p>
+        <p><i class="fa-regular fa-user" aria-hidden="true"></i> João Vitor</p>
+        <p><i class="fa-regular fa-user" aria-hidden="true"></i> Victor Emanoel</p>
       </div>
     </footer>
 

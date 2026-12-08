@@ -114,8 +114,15 @@ body {
     border-radius: 10px;
 }
 
-.menu a span {
-    font-size: 22px;
+.menu a i {
+    width: 26px;
+    text-align: center;
+    color: var(--cor-primaria);
+    font-size: 20px;
+}
+
+.rodape p i {
+    margin-right: 8px;
 }
 
 .espacamento {

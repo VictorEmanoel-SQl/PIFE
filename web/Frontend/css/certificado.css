@@ -1,23 +1,36 @@
 /* certificado.css — lista e modelo visual do certificado de participação */
 
-/* ---------- Cabeçalho da lista de certificados ---------- */
-.btn-voltar-cert {
+/* ---------- Botão de voltar padrão (igual das telas de evento) ---------- */
+.voltar {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  border: 2px solid var(--cor-branca);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--cor-branca);
-  font-size: 15px;
+  color: var(--cor-primaria);
+  font-size: 26px;
   font-weight: bold;
   text-decoration: none;
-  white-space: nowrap;
+  margin-bottom: 18px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--cor-fundo);
+  border: 2px solid var(--cor-primaria);
+  transition: all 0.2s;
 }
 
-.btn-voltar-cert:hover {
-  background: rgba(255, 255, 255, 0.16);
+.voltar:hover {
+  background: var(--cor-primaria);
+  color: var(--cor-branca);
+}
+
+.acoes-certificado .voltar {
+  margin-bottom: 0;
+  font-size: 17px;
+}
+
+/* Busca no cabeçalho, no lugar do antigo botão de voltar */
+.pesquisa-certificados {
+  width: min(320px, 40vw);
+  height: 48px;
 }
 
 .conteudo .subtitulo {

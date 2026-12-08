@@ -8,7 +8,8 @@
     <script src="js/auth-guard.js?v=8"></script>
     <link rel="preload" href="css/base.css?v=9" as="style" />
     <link rel="stylesheet" href="css/base.css?v=9" />
-    <link rel="stylesheet" href="css/participante.css?v=8" />
+    <link rel="stylesheet" href="css/participante.css?v=9" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
   </head>
   <body>
@@ -24,7 +25,7 @@
       <div class="acoes">
         <div class="pesquisa">
           <input type="text" placeholder="Pesquisar Eventos" aria-label="Pesquisar eventos" />
-          <button type="button" aria-label="Pesquisar" class="btn-bounce"><i aria-hidden="true">⌕</i></button>
+          <button type="button" aria-label="Pesquisar" class="btn-bounce"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         </div>
 
         <button class="perfil" onclick="abrirPerfil()" aria-label="Perfil">
@@ -37,7 +38,7 @@
             alt="Foto de perfil"
             style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; display: none;"
           />
-          <i id="iconeUsuarioPadraoCabecalho" aria-hidden="true">♙</i>
+          <i id="iconeUsuarioPadraoCabecalho" class="fa-regular fa-user" aria-hidden="true"></i>
         </button>
       </div>
     </header>
@@ -45,9 +46,9 @@
     <div class="layout">
       <aside class="menu">
         <nav>
-          <a href="#" class="ativo"><i aria-hidden="true">▣</i> Eventos</a>
-          <a href="#"><i aria-hidden="true">☑</i> Minhas inscrições</a>
-          <a href="#"><i aria-hidden="true">♙</i> Meus certificados</a>
+          <a href="#" class="ativo"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Eventos</a>
+          <a href="#"><i class="fa-regular fa-square-check" aria-hidden="true"></i> Minhas inscrições</a>
+          <a href="#"><i class="fa-solid fa-medal" aria-hidden="true"></i> Meus certificados</a>
         </nav>
         <div class="linha-menu"></div>
       </aside>
@@ -86,7 +87,7 @@
         </div>
 
         <button class="voltar-topo" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Voltar ao topo">
-          <i aria-hidden="true">↑</i>
+          <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
         </button>
       </main>
     </div>
@@ -104,16 +105,16 @@
       </div>
       <div class="contato">
         <h3>Contato</h3>
-        <p><i aria-hidden="true">✉</i> lfce31@gmail.com</p>
-        <p><i aria-hidden="true">☎</i> (88) 9 4002-8922</p>
-        <p><i aria-hidden="true">➤</i> Rua João Pessoa, 123, Cedro-CE</p>
+        <p><i class="fa-regular fa-envelope" aria-hidden="true"></i> lfce31@gmail.com</p>
+        <p><i class="fa-solid fa-phone" aria-hidden="true"></i> (88) 9 4002-8922</p>
+        <p><i class="fa-solid fa-location-arrow" aria-hidden="true"></i> Rua João Pessoa, 123, Cedro-CE</p>
       </div>
       <div class="desenvolvedores">
         <h3>Desenvolvedores</h3>
-        <p><i aria-hidden="true">♙</i> Alisson</p>
-        <p><i aria-hidden="true">♙</i> Ana Clara</p>
-        <p><i aria-hidden="true">♙</i> João Vitor</p>
-        <p><i aria-hidden="true">♙</i> Victor Emanoel</p>
+        <p><i class="fa-regular fa-user" aria-hidden="true"></i> Alisson</p>
+        <p><i class="fa-regular fa-user" aria-hidden="true"></i> Ana Clara</p>
+        <p><i class="fa-regular fa-user" aria-hidden="true"></i> João Vitor</p>
+        <p><i class="fa-regular fa-user" aria-hidden="true"></i> Victor Emanoel</p>
       </div>
     </footer>
 

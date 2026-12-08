@@ -127,6 +127,11 @@ body {
     font-size: 20px;
     width: 24px;
     text-align: center;
+    color: var(--cor-primaria);
+}
+
+.rodape p i {
+    margin-right: 8px;
 }
 
 .menu a:hover {
