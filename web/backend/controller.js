@@ -922,7 +922,7 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
   try {
     let linhas;
     try {
-      [linhas] = await queryWithTimeout(
+      linhas = await queryWithTimeout(
         `SELECT i.id, i.evento_id, i.atividade_id, i.status, i.criado_em,
                 p.matricula, p.nome, p.email
          FROM inscricao i
@@ -937,7 +937,7 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
         "[inscricoes] consulta completa falhou, tentando consulta simplificada:",
         erro.message,
       );
-      const [inscricoes] = await queryWithTimeout(
+      const inscricoes = await queryWithTimeout(
         `SELECT id, participante_matricula, evento_id, atividade_id, status
          FROM inscricao
          WHERE evento_id = ? AND status = 'inscrito'
@@ -950,7 +950,7 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
       let usuarios = [];
       if (matriculas.length) {
         const marcadores = matriculas.map(() => "?").join(",");
-        [usuarios] = await queryWithTimeout(
+        usuarios = await queryWithTimeout(
           `SELECT matricula, nome, email FROM participante
            WHERE matricula IN (${marcadores})`,
           matriculas,
