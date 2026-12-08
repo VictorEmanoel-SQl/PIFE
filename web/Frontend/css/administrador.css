@@ -4,11 +4,13 @@
    ========================================================================== */
 
 :root {
-    --adm-verde: #17651c;
-    --adm-verde-escuro: #104b15;
-    --adm-verde-linha: #54824d;
-    --adm-fundo: #ffffd8;
-    --adm-cartao: #f5f4fa;
+    /* Paleta dos modelos enviados (Tela de solicitações.png) */
+    --adm-verde: #225e1c;
+    --adm-verde-escuro: #174314;
+    --adm-verde-linha: #54964a;
+    --adm-vermelho: #ba1512;
+    --adm-fundo: #ffffd6;
+    --adm-cartao: #fbf9f9;
     --adm-texto: #111111;
     --adm-secundario: #5f6368;
 }
@@ -21,7 +23,7 @@ body {
 
 /* ---------- CABEÇALHO ---------- */
 .cabecalho {
-    min-height: 100px;
+    min-height: 102px;
     background-color: var(--adm-verde);
     color: var(--adm-fundo);
     padding: 14px 4%;
@@ -90,8 +92,8 @@ body {
 }
 
 .perfil {
-    width: 56px;
-    height: 56px;
+    width: 64px;
+    height: 64px;
     flex: none;
     border: none;
     border-radius: 50%;
@@ -111,7 +113,7 @@ body {
 }
 
 .menu {
-    width: 290px;
+    width: 260px;
     flex-shrink: 0;
     padding: 32px 22px;
     border-right: 2px solid var(--adm-verde-linha);
@@ -169,19 +171,19 @@ body {
     flex: 1;
     min-width: 0;
     min-height: 620px;
-    padding: 60px 45px;
+    padding: 60px 46px 60px 48px;
     position: relative;
 }
 
 .conteudo h1 {
-    font-size: 68px;
+    font-size: 56px;
     line-height: 1.1;
     font-weight: bold;
     color: var(--adm-texto);
 }
 
 .subtitulo {
-    font-size: 38px;
+    font-size: 30px;
     color: var(--adm-secundario);
     margin: 4px 0 36px;
 }
@@ -224,6 +226,11 @@ body {
     grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
     gap: 22px;
     margin-bottom: 24px;
+}
+
+/* Na tela de solicitações os cards ocupam a largura toda, empilhados */
+.lista-eventos:has(.solicitacao-card) {
+    gap: 32px;
 }
 
 .evento-card {
@@ -275,10 +282,13 @@ body {
 
 /* ---------- SOLICITAÇÕES ---------- */
 .solicitacao-card {
+    /* Ocupa a linha inteira da grade: evita o card estreito/retangular */
+    grid-column: 1 / -1;
     background: var(--adm-cartao);
     border: 2px solid var(--adm-verde);
     border-radius: 20px;
-    padding: 26px 30px;
+    box-shadow: none;
+    padding: 26px 44px 26px 26px;
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 20px;
@@ -315,15 +325,18 @@ body {
 
 .solicitacao-botoes {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 12px;
+    justify-content: flex-end;
 }
 
 .solicitacao-botoes button {
-    min-width: 170px;
-    padding: 12px 28px;
+    min-width: 164px;
+    padding: 10px 24px;
     border-radius: 30px;
     font-size: 22px;
+    line-height: 1.2;
     font-weight: bold;
     cursor: pointer;
 }
@@ -335,9 +348,9 @@ body {
 }
 
 .solicitacao-botoes .btn-reprovar {
-    border: 2px solid #d9534f;
-    background: #ffd6d6;
-    color: #c52b2b;
+    border: 2px solid var(--adm-vermelho);
+    background: #fec1c1;
+    color: var(--adm-vermelho);
 }
 
 /* ---------- MODAIS DE APROVAÇÃO/REPROVAÇÃO ---------- */
@@ -346,7 +359,8 @@ body {
     position: fixed;
     inset: 0;
     z-index: 100000;
-    background: rgba(0, 0, 0, 0.3);
+    /* Leve "lavagem" amarela igual ao modelo de confirmação */
+    background: rgba(255, 255, 214, 0.4);
     align-items: center;
     justify-content: center;
 }
@@ -356,9 +370,9 @@ body {
 }
 
 .modal-acao-caixa {
-    width: min(560px, 90vw);
-    border-radius: 16px;
-    padding: 42px 40px;
+    width: min(515px, 90vw);
+    border-radius: 14px;
+    padding: 76px 40px;
     background: var(--adm-verde);
     color: #fff;
     text-align: center;
@@ -366,9 +380,9 @@ body {
 }
 
 .modal-acao-caixa h2 {
-    font-size: 36px;
+    font-size: 34px;
     line-height: 1.2;
-    margin-bottom: 34px;
+    margin-bottom: 40px;
 }
 
 .modal-acao-botoes {
@@ -378,11 +392,12 @@ body {
 }
 
 .modal-acao-botoes button {
-    min-width: 150px;
-    padding: 12px 22px;
+    min-width: 176px;
+    padding: 10px 22px;
     border: none;
     border-radius: 30px;
     font-size: 22px;
+    line-height: 1.2;
     font-weight: bold;
     cursor: pointer;
     background: #fff;
@@ -394,6 +409,7 @@ body {
     border: 4px solid var(--adm-verde);
     color: var(--adm-verde);
     text-align: left;
+    padding: 42px 40px;
 }
 
 .modal-acao-caixa.claro h2 {
