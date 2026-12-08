@@ -1,9 +1,11 @@
 ﻿const express = require("express");
+const fs = require("fs");
+const path = require("path");
 const router = express.Router();
 
 const db = require("./node_connectionBD");
 const { upload } = require("./upload");
-const { salvarImagem, removerImagem } = require("./cloudinary");
+const { salvarImagem, removerImagem, pastaLocal } = require("./cloudinary");
 const { exigirLogin, exigirOrganizador, exigirAdmin } = require("./auth");
 const { cacheEventos } = require("./utils/cache");
 const { clausulaBusca, PAGINACAO } = require("./utils/consultas");
@@ -47,6 +49,27 @@ function flagAtividades(valor) {
   return valor === true || valor === 1 || valor === "1" || valor === "true"
     ? 1
     : 0;
+}
+
+// Eventos antigos podem ter o caminho da imagem gravado de outro jeito.
+// Se o arquivo existir em web/uploads, devolvemos sempre /uploads/<arquivo>.
+function imagemEventoParaResposta(valor) {
+  if (!valor) return null;
+  const texto = String(valor).trim();
+  if (!texto) return null;
+  if (/^(https?:)?\/\//i.test(texto) || texto.startsWith("data:")) return texto;
+
+  const nomeArquivo = path.basename(texto);
+  if (!nomeArquivo || nomeArquivo === "." || nomeArquivo === "/") return texto;
+
+  const candidatos = [
+    path.join(pastaLocal, nomeArquivo),
+    path.join(pastaLocal, "eventos", nomeArquivo),
+  ];
+  const encontrado = candidatos.find((caminho) => fs.existsSync(caminho));
+  return encontrado
+    ? `/uploads/${path.relative(pastaLocal, encontrado).split(path.sep).join("/")}`
+    : texto;
 }
 
 router.post("/cadastrar-participante", async (req, res) => {
@@ -412,7 +435,13 @@ router.get("/eventos/:id", exigirLogin, async (req, res) => {
         .status(404)
         .json({ success: false, message: "Evento não encontrado." });
     }
-    return res.json({ success: true, evento: linhas[0] });
+    return res.json({
+      success: true,
+      evento: {
+        ...linhas[0],
+        imagem_evento: imagemEventoParaResposta(linhas[0].imagem_evento),
+      },
+    });
   } catch (erro) {
     return enviarErro(res, 500, "Erro ao buscar o evento", erro);
   }
@@ -975,7 +1004,10 @@ router.get("/eventos", async (req, res) => {
     const totalPages = Math.ceil(total / limit);
     const resposta = {
       success: true,
-      eventos: rows,
+      eventos: rows.map((ev) => ({
+        ...ev,
+        imagem_evento: imagemEventoParaResposta(ev.imagem_evento),
+      })),
       pagination: {
         page,
         limit,

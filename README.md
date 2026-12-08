@@ -90,6 +90,19 @@ npm start          # ou: npm run dev (recarrega ao alterar arquivos)
 
 > O primeiro administrador deve ser inserido manualmente na tabela `administrador` (com `nivel = 'admin'` e senha gerada com bcrypt), ou via fluxo de cadastro/promoção disponível no sistema.
 
+### Imagens de eventos antigos
+
+Se eventos cadastrados antes de uma atualização exibirem apenas a imagem padrão,
+rode o diagnóstico (ele verifica se o arquivo indicado no banco existe em `web/uploads`):
+
+```bash
+node web/backend/reparar-imagens.js        # só diagnostica
+node web/backend/reparar-imagens.js --fix  # normaliza os caminhos no banco
+```
+
+Eventos cujo arquivo não existe mais precisam ter a imagem reenviada na edição
+ou ter o Cloudinary configurado.
+
 ---
 
 ## Variáveis de ambiente
