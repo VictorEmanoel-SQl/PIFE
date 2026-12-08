@@ -161,15 +161,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       return;
     }
-    if (
-      TempoEvento.status({
-        data_evento: dataEvento,
-        hora_inicio: horaInicio,
-        hora_fim: horaFim,
-      }) === "concluido"
-    ) {
+    // Só bloqueia datas anteriores a hoje. Evento de hoje com horário já
+    // encerrado é aceito e aparece como "Já ocorreu" (útil para certificados).
+    const hoje = new Date().toLocaleDateString("sv-SE");
+    if (dataEvento < hoje) {
       await Popup.alert(
-        "A data informada já passou. Escolha uma data e horários futuros.",
+        "A data informada já passou. Escolha uma data futura.",
         { titulo: "Data inválida" },
       );
       return;

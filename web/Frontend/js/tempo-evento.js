@@ -72,6 +72,15 @@ const TempoEvento = (() => {
     return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "long" });
   }
 
+  function dataCurta(evento) {
+    if (!evento || !parteData(evento.data_evento)) return "";
+    const data = new Date(`${parteData(evento.data_evento)}T00:00:00`);
+    if (Number.isNaN(data.getTime())) {
+      return String(evento.data_evento).slice(0, 10);
+    }
+    return data.toLocaleDateString("pt-BR");
+  }
+
   function dataExtenso(evento) {
     if (!evento || !parteData(evento.data_evento)) return "";
     const data = new Date(`${parteData(evento.data_evento)}T00:00:00`);
@@ -102,6 +111,7 @@ const TempoEvento = (() => {
     duracaoMinutos,
     duracaoTexto,
     diaMes,
+    dataCurta,
     dataExtenso,
     rotulo,
   };

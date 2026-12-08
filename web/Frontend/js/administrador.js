@@ -67,9 +67,7 @@ function criarCardEvento(ev) {
   titulo.textContent = ev.titulo || "";
   info.appendChild(titulo);
 
-  const data = ev.data_evento
-    ? new Date(`${ev.data_evento}T00:00:00`).toLocaleDateString("pt-BR")
-    : "";
+  const data = TempoEvento.dataCurta(ev);
 
   const campos = [
     ["Palestrante", ev.palestrante],

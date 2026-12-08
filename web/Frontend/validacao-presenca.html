@@ -24,7 +24,11 @@
         </picture>
         <h2>Portal IFCE Eventos</h2>
       </div>
-      <div class="perfil" aria-label="Perfil"><i class="fa-regular fa-user" aria-hidden="true"></i></div>
+      <button class="perfil" type="button" onclick="abrirPerfil()" aria-label="Perfil">
+        <img id="fotoPerfilCabecalho" width="32" height="32" loading="lazy" decoding="async" alt="Foto de perfil"
+             style="width:32px;height:32px;border-radius:50%;object-fit:cover;display:none;" />
+        <i id="iconeUsuarioPadraoCabecalho" class="fa-regular fa-user" aria-hidden="true"></i>
+      </button>
     </header>
 
     <main class="conteudo-validacao">
@@ -110,7 +114,24 @@
 
   </div>
 
+  <!-- MODAL DO PERFIL -->
+  <div id="modalPerfil" class="modal-fundo" onclick="fecharPerfilFora(event)">
+    <div class="modal-conteudo" onclick="event.stopPropagation()">
+      <button class="fechar-modal" type="button" onclick="fecharPerfil()" aria-label="Fechar">&times;</button>
+      <button class="opcao-perfil" type="button" onclick="window.location.href = 'redefinirsenha.html'">
+        <img src="assets/icons/chave.svg" class="icone-svg" alt="" /><span>Alterar senha</span>
+      </button>
+      <button class="opcao-perfil" type="button" onclick="window.location.href = 'alterarfoto.html'">
+        <img src="assets/icons/usuario.svg" class="icone-svg" alt="" /><span>Alterar foto de perfil</span>
+      </button>
+      <button class="opcao-perfil sair" type="button" onclick="sair()">
+        <img src="assets/icons/saida.svg" class="icone-svg" alt="" /><span>Sair</span>
+      </button>
+    </div>
+  </div>
+
   <script src="js/popup.js?v=8" defer></script>
+  <script src="js/perfil-comum.js?v=1" defer></script>
   <script src="js/evento-comum.js?v=9" defer></script>
   <script src="js/validacao-presenca.js?v=12" defer></script>
 </body>

@@ -53,12 +53,10 @@ function flagAtividades(valor) {
 
 // Impede criar um evento que já terminou (a edição de eventos antigos continua
 // permitida — o sistema apenas passa a saber que ele já ocorreu).
-function eventoNoPassado(dataEvento, horaFim) {
+function eventoNoPassado(dataEvento) {
   if (!dataEvento) return false;
-  const fim = new Date(
-    `${String(dataEvento).slice(0, 10)}T${String(horaFim || "23:59").slice(0, 5)}:00`,
-  );
-  return !Number.isNaN(fim.getTime()) && fim.getTime() < Date.now();
+  const hoje = new Date().toLocaleDateString("sv-SE");
+  return String(dataEvento).slice(0, 10) < hoje;
 }
 
 // Eventos antigos podem ter o caminho da imagem gravado de outro jeito.
@@ -357,7 +355,7 @@ router.post(
       });
     }
 
-    if (eventoNoPassado(data_evento, hora_fim)) {
+    if (eventoNoPassado(data_evento)) {
       await removerImagem(null, req.file);
       return res.status(400).json({
         success: false,

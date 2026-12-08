@@ -12,12 +12,12 @@
     return inicio && fim ? `${inicio} - ${fim}` : "â€”";
   }
 
-  function criarAtividade(atividade) {
+  function criarAtividade(atividade, imagemEvento) {
     const artigo = document.createElement("article");
     artigo.className = "atividade atividade-admin";
 
     const imagem = document.createElement("img");
-    imagem.src = "assets/fundo-480.webp";
+    aplicarImagemEvento(imagem, imagemEvento || "assets/fundo-480.webp");
     imagem.alt = atividade.titulo || "Atividade";
     imagem.loading = "lazy";
     imagem.decoding = "async";
@@ -151,7 +151,7 @@
     definirTexto("#info-carga", duracao(evento));
 
     const imagem = document.getElementById("imagem-evento");
-    if (imagem) imagem.src = EventoComum.imagemEvento(evento);
+    if (imagem) aplicarImagemEvento(imagem, evento.imagem_evento);
 
     const validar = document.getElementById("btn-validar");
     if (validar) {
@@ -220,7 +220,7 @@
       return;
     }
     atividades.forEach((atividade) =>
-      lista.appendChild(criarAtividade(atividade)),
+      lista.appendChild(criarAtividade(atividade, evento.imagem_evento)),
     );
   }
 

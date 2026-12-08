@@ -197,13 +197,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       data !== String(anterior.data_evento || "").slice(0, 10) ||
       inicio !== String(anterior.hora_inicio || "").slice(0, 5) ||
       fim !== String(anterior.hora_fim || "").slice(0, 5);
-    if (
-      mudouData &&
-      TempoEvento.status({ data_evento: data, hora_inicio: inicio, hora_fim: fim }) ===
-        "concluido"
-    ) {
+    const hoje = new Date().toLocaleDateString("sv-SE");
+    if (mudouData && data < hoje) {
       await Popup.alert(
-        "Essa data e esse horário já passaram. Escolha um momento futuro.",
+        "Essa data já passou. Escolha uma data futura.",
         { titulo: "Data inválida" },
       );
       return;
