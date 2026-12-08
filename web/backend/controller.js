@@ -69,7 +69,7 @@ function imagemEventoParaResposta(valor) {
   const encontrado = candidatos.find((caminho) => fs.existsSync(caminho));
   return encontrado
     ? `/uploads/${path.relative(pastaLocal, encontrado).split(path.sep).join("/")}`
-    : texto;
+    : null;
 }
 
 router.post("/cadastrar-participante", async (req, res) => {

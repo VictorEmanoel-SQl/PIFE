@@ -101,7 +101,17 @@ node web/backend/reparar-imagens.js --fix  # normaliza os caminhos no banco
 ```
 
 Eventos cujo arquivo não existe mais precisam ter a imagem reenviada na edição
-ou ter o Cloudinary configurado.
+ou ter o Cloudinary configurado. Em hospedagens como Railway/Render sem volume
+persistente, os uploads locais são perdidos a cada deploy — configure
+`CLOUDINARY_URL` (ou as três variáveis `CLOUDINARY_*`) antes de publicar.
+Para parar os erros 404 das imagens antigas:
+
+```bash
+node web/backend/reparar-imagens.js --limpar
+```
+
+Isso remove do banco apenas os caminhos cujo arquivo não existe mais; a tela
+passa a mostrar a imagem padrão sem tentar carregar a URL quebrada.
 
 ---
 

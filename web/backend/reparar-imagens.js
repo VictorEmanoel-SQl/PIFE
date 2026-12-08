@@ -19,6 +19,7 @@ const mysql = require("mysql2/promise");
 
 const pastaUploads = path.join(__dirname, "../uploads");
 const aplicarCorrecao = process.argv.includes("--fix");
+const limparQuebradas = process.argv.includes("--limpar");
 
 async function main() {
   const conexao = await mysql.createConnection({
@@ -75,13 +76,21 @@ async function main() {
         }
       } else {
         console.log(`${prefixo}: ARQUIVO AUSENTE (${nomeArquivo}) -> ${texto}`);
+        if (limparQuebradas) {
+          await conexao.query(
+            `UPDATE ${tabela} SET imagem_evento = NULL WHERE id = ?`,
+            [linha.id],
+          );
+          console.log(`${prefixo}: imagem removida do banco (evita 404)`);
+        }
       }
     }
   }
 
   await conexao.end();
-  if (!aplicarCorrecao) {
-    console.log("\nPara aplicar as correções: node web/backend/reparar-imagens.js --fix");
+  if (!aplicarCorrecao && !limparQuebradas) {
+    console.log("\nPara corrigir caminhos: node web/backend/reparar-imagens.js --fix");
+    console.log("Para limpar imagens quebradas: node web/backend/reparar-imagens.js --limpar");
   }
 }
 
