@@ -1,7 +1,30 @@
 /* evento-atividades.css - ajustes específicos da tela de evento com atividades */
 
+.acoes-evento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
 #ver-detalhes {
   display: inline-block;
+}
+
+.btn-inscricao {
+  padding: 9px 18px;
+  border: 1px solid var(--cor-primaria);
+  border-radius: 8px;
+  background: var(--cor-primaria);
+  color: var(--cor-branca);
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.btn-inscricao:hover {
+  background: var(--cor-primaria-escura);
 }
 
 .atividade-detalhes .publico {

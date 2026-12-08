@@ -1,6 +1,7 @@
 (function inicializar() {
   const id = EventoComum.obterEventoId();
   const inscricoes = new Set();
+  let inscritoEvento = false;
 
   function chaveInscricao(atividadeId) {
     return `${id}:${atividadeId}`;
@@ -23,14 +24,17 @@
       if (!dados.success) return;
 
       inscricoes.clear();
+      inscritoEvento = false;
       (dados.inscricoes || []).forEach((item) => {
-        if (
-          String(item.evento_id) === String(id) &&
-          item.atividade_id !== null &&
-          item.atividade_id !== undefined
-        ) {
-          inscricoes.add(chaveInscricao(item.atividade_id));
+        if (String(item.evento_id) !== String(id)) return;
+
+        // Inscrição no evento (sem atividade) controla o botão ao lado de
+        // "Ver detalhes do evento".
+        if (item.atividade_id === null || item.atividade_id === undefined) {
+          inscritoEvento = true;
+          return;
         }
+        inscricoes.add(chaveInscricao(item.atividade_id));
       });
     } catch (erro) {
       console.warn("Não foi possível carregar as inscrições:", erro);
@@ -55,6 +59,33 @@
         (dados && dados.message) || "Não foi possível atualizar a inscrição.",
       );
     }
+  }
+
+  async function enviarInscricaoEvento(inscrito) {
+    const resposta = await fetch("/inscricoes", {
+      method: inscrito ? "DELETE" : "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ evento_id: id }),
+    });
+
+    let dados = null;
+    try {
+      dados = await resposta.json();
+    } catch (erro) {}
+
+    if (!resposta.ok || !dados || !dados.success) {
+      throw new Error(
+        (dados && dados.message) || "Não foi possível atualizar a inscrição.",
+      );
+    }
+  }
+
+  function atualizarBotaoInscricao() {
+    const botao = document.getElementById("btn-inscricao");
+    if (!botao) return;
+    botao.textContent = inscritoEvento ? "Cancelar inscrição" : "Inscreva-se";
+    botao.classList.toggle("inscrito", inscritoEvento);
   }
 
   function criarAtividade(atividade) {
@@ -161,6 +192,39 @@
       EventoComum.carregarAtividades(id),
     ]);
     await carregarInscricoes();
+    atualizarBotaoInscricao();
+
+    const botaoInscricao = document.getElementById("btn-inscricao");
+    if (botaoInscricao) {
+      botaoInscricao.addEventListener("click", async () => {
+        const inscrito = inscritoEvento;
+
+        if (inscrito) {
+          const confirmado = await Popup.confirm(
+            "Deseja realmente cancelar sua inscrição neste evento?",
+          );
+          if (!confirmado) return;
+        }
+
+        botaoInscricao.disabled = true;
+        try {
+          await enviarInscricaoEvento(inscrito);
+          inscritoEvento = !inscrito;
+          await Popup.success(
+            inscrito
+              ? "Inscrição cancelada."
+              : "Inscrição realizada com sucesso!",
+          );
+          atualizarBotaoInscricao();
+        } catch (erro) {
+          await Popup.error(
+            erro.message || "Não foi possível atualizar a inscrição.",
+          );
+        } finally {
+          botaoInscricao.disabled = false;
+        }
+      });
+    }
 
     const linkDetalhes = document.getElementById("ver-detalhes");
     if (linkDetalhes) {
