@@ -88,12 +88,14 @@
     botao.classList.toggle("inscrito", inscritoEvento);
   }
 
-  function criarAtividade(atividade) {
+  function criarAtividade(atividade, imagemEvento) {
     const artigo = document.createElement("article");
     artigo.className = "atividade";
 
     const imagem = document.createElement("img");
-    imagem.src = "assets/fundo-480.webp";
+    // Atividade não tem imagem própria no banco: usa a imagem do evento e,
+    // se não houver, mantém a imagem padrão do IF.
+    aplicarImagemEvento(imagem, imagemEvento || "assets/fundo-480.webp");
     imagem.alt = atividade.titulo || "Atividade do evento";
     imagem.loading = "lazy";
     imagem.decoding = "async";
@@ -251,7 +253,7 @@
     }
 
     atividades.forEach((atividade) =>
-      lista.appendChild(criarAtividade(atividade)),
+      lista.appendChild(criarAtividade(atividade, evento.imagem_evento)),
     );
   }
 
