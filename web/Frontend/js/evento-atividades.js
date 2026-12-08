@@ -236,7 +236,7 @@
     definirTexto("#local-evento", evento.local_eventos || "");
 
     const imagem = document.getElementById("banner-evento");
-    if (imagem) imagem.src = EventoComum.imagemEvento(evento);
+    if (imagem) aplicarImagemEvento(imagem, evento.imagem_evento);
 
     const lista = document.getElementById("lista-atividades");
     if (!lista) return;

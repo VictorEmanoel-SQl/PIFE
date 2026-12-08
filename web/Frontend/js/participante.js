@@ -45,7 +45,7 @@ function criarCardEvento(ev) {
   card.className = "evento-card";
 
   const img = document.createElement("img");
-  img.src = ev.imagem_evento || "assets/fundo-800.webp";
+  aplicarImagemEvento(img, ev.imagem_evento);
   img.alt = ev.titulo || "Imagem do evento";
   img.loading = "lazy";
   img.decoding = "async";

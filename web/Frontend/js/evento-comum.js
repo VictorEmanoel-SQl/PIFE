@@ -44,6 +44,7 @@ const EventoComum = (() => {
 
   function imagemEvento(evento) {
     const caminho = evento && evento.imagem_evento;
+    if (window.urlImagemEvento) return window.urlImagemEvento(caminho);
     if (!caminho) return "assets/fundo-800.webp";
     return caminho.startsWith("/") ? caminho : `/uploads/${caminho}`;
   }

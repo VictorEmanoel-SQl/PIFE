@@ -125,6 +125,7 @@ npm start          # ou: npm run dev (recarrega ao alterar arquivos)
 | `POST` | `/solicitacoes-evento/:id/aprovar`, `.../rejeitar` | Aprovar/reprovar solicitação | admin |
 | `POST`, `DELETE` | `/inscricoes` | Inscrever/cancelar em evento ou atividade | participante |
 | `GET` | `/inscricoes/me` | Minhas inscrições | participante |
+| `GET` | `/eventos/:id/inscricoes` | Inscritos no evento (validação de presença) | organizador/admin |
 | `POST` | `/reset-senha` | Redefinição de senha | público |
 | `GET`, `POST` | `/administradores` | Listar/adicionar administradores | admin |
 | `PATCH` | `/administradores/:id/promover` | Promover a administrador | admin |

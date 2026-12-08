@@ -18,7 +18,7 @@
     definirTexto("#duracao-evento", inicio && fim ? `${inicio} - ${fim}` : "—");
 
     const imagem = document.getElementById("imagem-evento");
-    if (imagem) imagem.src = EventoComum.imagemEvento(evento);
+    if (imagem) aplicarImagemEvento(imagem, evento.imagem_evento);
 
     const link = document.getElementById("ver-atividades");
     if (link) {

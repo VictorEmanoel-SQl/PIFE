@@ -1,43 +1,112 @@
 (function inicializar() {
   const id = EventoComum.obterEventoId();
   let participantes = [];
+  let manuais = [];
+  let ocultos = [];
+  let presencas = {};
   let termo = "";
 
-  const CHAVE = `presencaEvento_${id || "geral"}`;
+  // Inscrições vêm do banco; presença/adições manuais continuam locais.
+  const CHAVE_PRESENCAS = `presencaStatusEvento_${id || "geral"}`;
+  const CHAVE_MANUAIS = `presencaManuaisEvento_${id || "geral"}`;
+  const CHAVE_OCULTOS = `presencaOcultosEvento_${id || "geral"}`;
 
-  function carregarParticipantes() {
+  function lerLocal(chave, padrao) {
     try {
-      const salvos = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-      participantes = Array.isArray(salvos) ? salvos : [];
+      const valor = JSON.parse(localStorage.getItem(chave));
+      return valor === null ? padrao : valor;
     } catch (erro) {
+      return padrao;
+    }
+  }
+
+  function carregarLocais() {
+    const salvos = lerLocal(CHAVE_PRESENCAS, {});
+    presencas =
+      salvos && typeof salvos === "object" && !Array.isArray(salvos) ? salvos : {};
+
+    const manuaisSalvos = lerLocal(CHAVE_MANUAIS, []);
+    manuais = Array.isArray(manuaisSalvos) ? manuaisSalvos : [];
+
+    const ocultosSalvos = lerLocal(CHAVE_OCULTOS, []);
+    ocultos = Array.isArray(ocultosSalvos)
+      ? ocultosSalvos.map(String)
+      : [];
+  }
+
+  function salvarLocais() {
+    localStorage.setItem(CHAVE_PRESENCAS, JSON.stringify(presencas));
+    localStorage.setItem(CHAVE_MANUAIS, JSON.stringify(manuais));
+    localStorage.setItem(CHAVE_OCULTOS, JSON.stringify(ocultos));
+  }
+
+  async function carregarParticipantes() {
+    try {
+      const resposta = await fetch(
+        `/eventos/${encodeURIComponent(id)}/inscricoes`,
+        { credentials: "include", cache: "no-store" },
+      );
+      if (!resposta.ok) throw new Error("Falha ao carregar inscrições.");
+
+      const dados = await resposta.json();
+      if (!dados.success) {
+        throw new Error(dados.message || "Falha ao carregar inscrições.");
+      }
+
+      // Um participante pode ter inscrição no evento e em várias atividades:
+      // mostrar uma linha por pessoa, priorizando a inscrição no evento.
+      const porMatricula = new Map();
+      (dados.participantes || []).forEach((p) => {
+        const chave = p.matricula || `${p.nome}:${p.email}`;
+        const anterior = porMatricula.get(chave);
+        if (
+          !anterior ||
+          (p.atividade_id === null && anterior.atividade_id !== null)
+        ) {
+          porMatricula.set(chave, p);
+        }
+      });
+      participantes = [...porMatricula.values()];
+    } catch (erro) {
+      console.warn("Não foi possível carregar as inscrições:", erro);
       participantes = [];
     }
   }
 
-  function salvar() {
-    localStorage.setItem(CHAVE, JSON.stringify(participantes));
+  function listaCompleta() {
+    return [...participantes, ...manuais]
+      .filter((participante) => !ocultos.includes(String(participante.id)))
+      .map((participante) => ({
+        ...participante,
+        status: presencas[String(participante.id)] || "ausente",
+      }));
   }
 
   function atualizarContadores() {
-    const presentes = participantes.filter(
-      (p) => p.status === "presente",
-    ).length;
-    const ausentes = participantes.filter((p) => p.status === "ausente").length;
+    const todos = listaCompleta();
+    const presentes = todos.filter((p) => p.status === "presente").length;
+    const ausentes = todos.filter((p) => p.status === "ausente").length;
     const elPresentes = document.getElementById("total-presentes");
     const elAusentes = document.getElementById("total-ausentes");
     if (elPresentes) elPresentes.textContent = String(presentes);
     if (elAusentes) elAusentes.textContent = String(ausentes);
   }
 
-  function criarLinha(participante, indice) {
+  function definirStatus(participante, status) {
+    presencas[String(participante.id)] = status;
+    salvarLocais();
+    renderizar();
+  }
+
+  function criarLinha(participante) {
     const linha = document.createElement("div");
     linha.className = "participante";
 
     const dados = document.createElement("div");
     const nome = document.createElement("strong");
-    nome.textContent = participante.nome;
+    nome.textContent = participante.nome || "—";
     const email = document.createElement("small");
-    email.textContent = participante.email;
+    email.textContent = participante.email || participante.matricula || "";
     dados.append(nome, email);
     linha.appendChild(dados);
 
@@ -48,21 +117,17 @@
     presente.type = "button";
     presente.textContent = "Presente";
     presente.classList.toggle("presente", participante.status === "presente");
-    presente.addEventListener("click", () => {
-      participantes[indice].status = "presente";
-      salvar();
-      renderizar();
-    });
+    presente.addEventListener("click", () =>
+      definirStatus(participante, "presente"),
+    );
 
     const ausente = document.createElement("button");
     ausente.type = "button";
     ausente.textContent = "Ausente";
     ausente.classList.toggle("ausente", participante.status === "ausente");
-    ausente.addEventListener("click", () => {
-      participantes[indice].status = "ausente";
-      salvar();
-      renderizar();
-    });
+    ausente.addEventListener("click", () =>
+      definirStatus(participante, "ausente"),
+    );
 
     const remover = document.createElement("button");
     remover.type = "button";
@@ -73,8 +138,8 @@
         `Remover ${participante.nome} da lista?`,
       );
       if (!confirmado) return;
-      participantes.splice(indice, 1);
-      salvar();
+      ocultos.push(String(participante.id));
+      salvarLocais();
       renderizar();
     });
 
@@ -89,25 +154,23 @@
     lista.innerHTML = "";
     atualizarContadores();
 
-    const filtrados = participantes
-      .map((participante, indice) => ({ participante, indice }))
-      .filter(({ participante }) =>
-        `${participante.nome} ${participante.email}`
-          .toLocaleLowerCase("pt-BR")
-          .includes(termo.toLocaleLowerCase("pt-BR")),
-      );
+    const filtrados = listaCompleta().filter((participante) =>
+      `${participante.nome || ""} ${participante.email || ""}`
+        .toLocaleLowerCase("pt-BR")
+        .includes(termo.toLocaleLowerCase("pt-BR")),
+    );
 
     if (!filtrados.length) {
       const vazio = document.createElement("p");
-      vazio.textContent = participantes.length
+      vazio.textContent = listaCompleta().length
         ? "Nenhum participante encontrado para a busca."
         : "Nenhum participante se cadastrou nesse evento.";
       lista.appendChild(vazio);
       return;
     }
 
-    filtrados.forEach(({ participante, indice }) =>
-      lista.appendChild(criarLinha(participante, indice)),
+    filtrados.forEach((participante) =>
+      lista.appendChild(criarLinha(participante)),
     );
   }
 
@@ -115,7 +178,9 @@
     const evento = await EventoComum.carregarEvento(id);
     const titulo = document.getElementById("nome-evento");
     if (titulo) titulo.textContent = evento.titulo || "Evento";
-    carregarParticipantes();
+
+    carregarLocais();
+    await carregarParticipantes();
     renderizar();
   }
 
@@ -127,8 +192,13 @@
       const email = document.getElementById("email").value.trim();
       if (!nome || !email) return;
 
-      participantes.push({ nome, email, status: "ausente" });
-      salvar();
+      manuais.push({
+        id: `manual-${Date.now()}`,
+        nome,
+        email,
+        status: "ausente",
+      });
+      salvarLocais();
       formulario.reset();
       termo = "";
       const busca = document.getElementById("busca-participantes");

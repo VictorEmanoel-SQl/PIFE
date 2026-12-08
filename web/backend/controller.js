@@ -888,6 +888,40 @@ router.get("/inscricoes/me", exigirParticipante, async (req, res) => {
   }
 });
 
+// Inscritos reais do evento para a tela de validação de presença.
+router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
+  try {
+    const [linhas] = await queryWithTimeout(
+      `SELECT i.id, i.evento_id, i.atividade_id, i.status, i.criado_em,
+              p.matricula, p.nome, p.email
+       FROM inscricao i
+       JOIN participante p ON p.matricula = i.participante_matricula
+       WHERE i.evento_id = ? AND i.status = 'inscrito'
+       ORDER BY i.criado_em DESC`,
+      [req.params.id],
+    );
+
+    return res.json({
+      success: true,
+      participantes: linhas.map((linha) => ({
+        id: Number(linha.id),
+        evento_id: Number(linha.evento_id),
+        atividade_id:
+          linha.atividade_id === null || linha.atividade_id === undefined
+            ? null
+            : Number(linha.atividade_id),
+        matricula: linha.matricula,
+        nome: linha.nome,
+        email: linha.email,
+        status: linha.status,
+        criado_em: linha.criado_em,
+      })),
+    });
+  } catch (erro) {
+    return enviarErro(res, 500, "Erro ao carregar inscrições do evento", erro);
+  }
+});
+
 router.get("/eventos", async (req, res) => {
   try {
     const page = PAGINACAO.pagina(req.query.page);
