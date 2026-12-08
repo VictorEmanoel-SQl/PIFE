@@ -55,9 +55,11 @@
     } catch (erro) {}
 
     if (!resposta.ok || !dados || !dados.success) {
-      throw new Error(
+      const erro = new Error(
         (dados && dados.message) || "Não foi possível atualizar a inscrição.",
       );
+      erro.status = resposta.status;
+      throw erro;
     }
   }
 
@@ -75,10 +77,18 @@
     } catch (erro) {}
 
     if (!resposta.ok || !dados || !dados.success) {
-      throw new Error(
+      const erro = new Error(
         (dados && dados.message) || "Não foi possível atualizar a inscrição.",
       );
+      erro.status = resposta.status;
+      throw erro;
     }
+  }
+
+  function tituloErroInscricao(erro) {
+    if (erro.status === 409) return "Horário conflitante";
+    if (erro.status === 400) return "Inscrição indisponível";
+    return "Erro";
   }
 
   function atualizarBotaoInscricao() {
@@ -154,6 +164,19 @@
     botao.addEventListener("click", async () => {
       const inscrito = inscricoes.has(chave);
 
+      const dadosAtividade = {
+        data_evento: atividade.data_atividade,
+        hora_inicio: atividade.hora_inicio,
+        hora_fim: atividade.hora_fim,
+      };
+      if (!inscrito && TempoEvento.jaOcorreu(dadosAtividade)) {
+        await Popup.alert(
+          "Esta atividade já foi encerrada. Não é possível se inscrever.",
+          { titulo: "Inscrição indisponível" },
+        );
+        return;
+      }
+
       if (inscrito) {
         const confirmado = await Popup.confirm(
           "Deseja realmente cancelar sua inscrição nesta atividade?",
@@ -174,8 +197,9 @@
         atualizarBotao();
       } catch (erro) {
         console.error("Erro ao atualizar inscrição:", erro);
-        await Popup.error(
+        await Popup.alert(
           erro.message || "Não foi possível atualizar a inscrição.",
+          { titulo: tituloErroInscricao(erro) },
         );
       } finally {
         botao.disabled = false;
@@ -201,6 +225,14 @@
       botaoInscricao.addEventListener("click", async () => {
         const inscrito = inscritoEvento;
 
+        if (!inscrito && TempoEvento.jaOcorreu(evento)) {
+          await Popup.alert(
+            "Este evento já foi encerrado. Não é possível se inscrever.",
+            { titulo: "Inscrição indisponível" },
+          );
+          return;
+        }
+
         if (inscrito) {
           const confirmado = await Popup.confirm(
             "Deseja realmente cancelar sua inscrição neste evento?",
@@ -219,8 +251,9 @@
           );
           atualizarBotaoInscricao();
         } catch (erro) {
-          await Popup.error(
+          await Popup.alert(
             erro.message || "Não foi possível atualizar a inscrição.",
+            { titulo: tituloErroInscricao(erro) },
           );
         } finally {
           botaoInscricao.disabled = false;

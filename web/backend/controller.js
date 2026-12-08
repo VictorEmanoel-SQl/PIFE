@@ -59,6 +59,22 @@ function eventoNoPassado(dataEvento) {
   return String(dataEvento).slice(0, 10) < hoje;
 }
 
+// Intervalo de duração de um evento/atividade, já tratando eventos que
+// terminam depois da meia-noite.
+function intervaloHorario(data, inicio, fim) {
+  const dia = String(data || "").slice(0, 10);
+  if (!dia) return null;
+  const horaInicio = String(inicio || "00:00").slice(0, 5);
+  const horaFim = String(fim || "23:59").slice(0, 5);
+  let inicioDate = new Date(`${dia}T${horaInicio}:00`);
+  let fimDate = new Date(`${dia}T${horaFim}:00`);
+  if (Number.isNaN(inicioDate.getTime()) || Number.isNaN(fimDate.getTime())) {
+    return null;
+  }
+  if (fimDate <= inicioDate) fimDate.setDate(fimDate.getDate() + 1);
+  return { inicio: inicioDate, fim: fimDate };
+}
+
 // Eventos antigos podem ter o caminho da imagem gravado de outro jeito.
 // Se o arquivo existir em web/uploads, devolvemos sempre /uploads/<arquivo>.
 function imagemEventoParaResposta(valor) {
@@ -832,7 +848,8 @@ router.post("/inscricoes", exigirParticipante, async (req, res) => {
 
   try {
     const evento = await queryWithTimeout(
-      "SELECT id FROM eventos WHERE id = ? LIMIT 1",
+      `SELECT id, data_evento, hora_inicio, hora_fim
+       FROM eventos WHERE id = ? LIMIT 1`,
       [evento_id],
     );
     if (!evento.length) {
@@ -842,9 +859,17 @@ router.post("/inscricoes", exigirParticipante, async (req, res) => {
     }
 
     let atividadeId = null;
+    let intervaloNovo = intervaloHorario(
+      evento[0].data_evento,
+      evento[0].hora_inicio,
+      evento[0].hora_fim,
+    );
+    let nomeAlvo = "evento";
+
     if (atividade_id) {
       const atividade = await queryWithTimeout(
-        "SELECT id FROM atividades WHERE id = ? AND evento_id = ? LIMIT 1",
+        `SELECT id, data_atividade, hora_inicio, hora_fim
+         FROM atividades WHERE id = ? AND evento_id = ? LIMIT 1`,
         [atividade_id, evento_id],
       );
       if (!atividade.length) {
@@ -854,6 +879,69 @@ router.post("/inscricoes", exigirParticipante, async (req, res) => {
         });
       }
       atividadeId = Number(atividade_id);
+      intervaloNovo = intervaloHorario(
+        atividade[0].data_atividade,
+        atividade[0].hora_inicio,
+        atividade[0].hora_fim,
+      );
+      nomeAlvo = "atividade";
+    }
+
+    if (!intervaloNovo) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Data ou horário inválidos." });
+    }
+    if (intervaloNovo.fim.getTime() < Date.now()) {
+      return res.status(400).json({
+        success: false,
+        message: `Este ${nomeAlvo} já foi encerrado. Não é possível se inscrever.`,
+      });
+    }
+
+    // Não permite duas inscrições em datas/horários que se sobrepõem.
+    const inscricoes = await queryWithTimeout(
+      `SELECT i.evento_id, i.atividade_id,
+              e.data_evento, e.hora_inicio AS inicio_evento, e.hora_fim AS fim_evento,
+              a.data_atividade, a.hora_inicio AS inicio_atividade, a.hora_fim AS fim_atividade
+       FROM inscricao i
+       JOIN eventos e ON e.id = i.evento_id
+       LEFT JOIN atividades a ON a.id = i.atividade_id
+       WHERE i.participante_matricula = ? AND i.status = 'inscrito'`,
+      [matricula],
+    );
+
+    for (const inscricao of inscricoes) {
+      // Inscrição no evento e em uma atividade desse mesmo evento é permitida:
+      // a atividade acontece dentro do evento.
+      const mesmoEvento = Number(inscricao.evento_id) === Number(evento_id);
+      const umEventoUmaAtividade =
+        (inscricao.atividade_id === null || inscricao.atividade_id === undefined) !==
+        (atividadeId === null);
+      if (mesmoEvento && umEventoUmaAtividade) continue;
+
+      const intervaloExistente = inscricao.atividade_id
+        ? intervaloHorario(
+            inscricao.data_atividade,
+            inscricao.inicio_atividade,
+            inscricao.fim_atividade,
+          )
+        : intervaloHorario(
+            inscricao.data_evento,
+            inscricao.inicio_evento,
+            inscricao.fim_evento,
+          );
+      if (
+        intervaloExistente &&
+        intervaloNovo.inicio < intervaloExistente.fim &&
+        intervaloNovo.fim > intervaloExistente.inicio
+      ) {
+        return res.status(409).json({
+          success: false,
+          message:
+            "Você já está inscrito em outro evento ou atividade neste mesmo horário. Escolha outro horário.",
+        });
+      }
     }
 
     await queryWithTimeout(
