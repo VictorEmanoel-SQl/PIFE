@@ -1,14 +1,12 @@
-// evento-comum.js - utilitários compartilhados pelas telas de evento
-// Carregar depois de popup.js e antes do JS específico da página.
-
 const EventoComum = (() => {
   const TEMPO_LIMITE = 30000;
 
-  // Limpeza única de estados salvos pelos protótipos (inscrições/presenças
-  // de demonstração). Depois disso, só dados realmente adicionados aparecem.
   if (localStorage.getItem("dadosTesteLimpos") !== "1") {
     Object.keys(localStorage).forEach((chave) => {
-      if (chave === "inscricoesAtividades" || chave.startsWith("presencaEvento_")) {
+      if (
+        chave === "inscricoesAtividades" ||
+        chave.startsWith("presencaEvento_")
+      ) {
         localStorage.removeItem(chave);
       }
     });
@@ -74,7 +72,6 @@ const EventoComum = (() => {
     const eventos = (resultado && resultado.eventos) || [];
 
     if (id) {
-      // Se não existir no banco, devolve só o id: nenhum dado inventado.
       return eventos.find((ev) => String(ev.id) === String(id)) || { id };
     }
     return eventos[0] || {};
@@ -82,12 +79,13 @@ const EventoComum = (() => {
 
   async function carregarAtividades(id) {
     if (!id) return [];
-    const resultado = await buscarJson(`/eventos/${encodeURIComponent(id)}/atividades`);
+    const resultado = await buscarJson(
+      `/eventos/${encodeURIComponent(id)}/atividades`,
+    );
     return (resultado && resultado.atividades) || [];
   }
 
   function voltar(padrao) {
-    // Nunca usar history.back(): isso cria loop entre evento e validação.
     const origem = localStorage.getItem("paginaOrigem");
     localStorage.removeItem("paginaOrigem");
     window.location.href = origem || padrao;

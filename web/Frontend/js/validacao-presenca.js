@@ -1,5 +1,3 @@
-// validacao-presenca.js - lista de participantes e controle de presença
-
 (function inicializar() {
   const id = EventoComum.obterEventoId();
   let participantes = [];
@@ -8,7 +6,6 @@
   const CHAVE = `presencaEvento_${id || "geral"}`;
 
   function carregarParticipantes() {
-    // A lista começa vazia: só aparece quem foi adicionado pelo organizador/admin.
     try {
       const salvos = JSON.parse(localStorage.getItem(CHAVE) || "[]");
       participantes = Array.isArray(salvos) ? salvos : [];
@@ -22,7 +19,9 @@
   }
 
   function atualizarContadores() {
-    const presentes = participantes.filter((p) => p.status === "presente").length;
+    const presentes = participantes.filter(
+      (p) => p.status === "presente",
+    ).length;
     const ausentes = participantes.filter((p) => p.status === "ausente").length;
     const elPresentes = document.getElementById("total-presentes");
     const elAusentes = document.getElementById("total-ausentes");
@@ -70,7 +69,9 @@
     remover.className = "remover";
     remover.textContent = "Remover";
     remover.addEventListener("click", async () => {
-      const confirmado = await Popup.confirm(`Remover ${participante.nome} da lista?`);
+      const confirmado = await Popup.confirm(
+        `Remover ${participante.nome} da lista?`,
+      );
       if (!confirmado) return;
       participantes.splice(indice, 1);
       salvar();
@@ -93,7 +94,7 @@
       .filter(({ participante }) =>
         `${participante.nome} ${participante.email}`
           .toLocaleLowerCase("pt-BR")
-          .includes(termo.toLocaleLowerCase("pt-BR"))
+          .includes(termo.toLocaleLowerCase("pt-BR")),
       );
 
     if (!filtrados.length) {
@@ -106,7 +107,7 @@
     }
 
     filtrados.forEach(({ participante, indice }) =>
-      lista.appendChild(criarLinha(participante, indice))
+      lista.appendChild(criarLinha(participante, indice)),
     );
   }
 

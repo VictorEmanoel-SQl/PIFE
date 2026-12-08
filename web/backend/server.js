@@ -11,8 +11,6 @@ const MySQLSessionStore = require("./sessoes");
 const app = express();
 app.disable("x-powered-by");
 
-// Em produção, atrás de proxy reverso (Render/Railway/Nginx/Cloudflare),
-// necessário para o Express reconhecer HTTPS e definir cookies Secure.
 if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
@@ -27,10 +25,10 @@ app.use((req, res, next) => {
   next();
 });
 
-// 1) Sessão ANTES do express.static para proteger as páginas HTML no servidor
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || "segredo-ifce-eventos-trocar-em-producao",
+    secret:
+      process.env.SESSION_SECRET || "segredo-ifce-eventos-trocar-em-producao",
     store: new MySQLSessionStore(),
     resave: false,
     saveUninitialized: false,
@@ -38,12 +36,11 @@ app.use(
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-      maxAge: 1000 * 60 * 60 * 8, // 8 horas
+      maxAge: 1000 * 60 * 60 * 8,
     },
   }),
 );
 
-// Endpoint para o auth-guard validar se a sessão real do backend está ativa
 app.get("/sessao", (req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
   if (!req.session || !req.session.usuario) {
@@ -52,7 +49,6 @@ app.get("/sessao", (req, res) => {
   return res.json({ autenticado: true, usuario: req.session.usuario });
 });
 
-// 2) Bloqueio real no Backend das páginas restritas (impede burlar pela URL ou F12)
 const REGRAS_PAGINAS = {
   "/organizador.html": ["organizador", "admin"],
   "/administrador.html": ["admin"],

@@ -1,12 +1,9 @@
-// Executa web/backend/schema.sql no banco configurado no .env.
-// Uso: node web/backend/executar-schema.js
 require("dotenv").config();
 
 const fs = require("fs");
 const path = require("path");
 const mysql = require("mysql2/promise");
 
-// Aceita uma URL completa do Railway (MYSQL_PUBLIC_URL / DATABASE_URL)
 function conexaoPorUrl() {
   const url =
     process.env.MYSQL_URL ||
@@ -14,9 +11,13 @@ function conexaoPorUrl() {
     process.env.DATABASE_URL ||
     process.env.DB_URL;
   if (!url) return null;
-  const partes = /^mysql:\/\/([^:]+):([^@]+)@([^:/]+)(?::(\d+))?\/([^?]+)/i.exec(url);
+  const partes =
+    /^mysql:\/\/([^:]+):([^@]+)@([^:/]+)(?::(\d+))?\/([^?]+)/i.exec(url);
   if (!partes) {
-    console.warn("[schema] URL de banco não reconhecida:", url.split("@")[0] + "@***");
+    console.warn(
+      "[schema] URL de banco não reconhecida:",
+      url.split("@")[0] + "@***",
+    );
     return null;
   }
   return {
@@ -33,10 +34,11 @@ async function main() {
   const nomeBanco = (url && url.database) || process.env.DB_NAME || "LDS";
   let sql = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
 
-  // Respeita o DB_NAME configurado no ambiente
   sql = sql
-    .replace(/CREATE DATABASE IF NOT EXISTS LDS[^;]*;/i,
-      `CREATE DATABASE IF NOT EXISTS \`${nomeBanco}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`)
+    .replace(
+      /CREATE DATABASE IF NOT EXISTS LDS[^;]*;/i,
+      `CREATE DATABASE IF NOT EXISTS \`${nomeBanco}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,
+    )
     .replace(/^USE LDS;/im, `USE \`${nomeBanco}\`;`);
 
   const conexao = await mysql.createConnection({
@@ -54,7 +56,7 @@ async function main() {
     const [tabelas] = await conexao.query(
       `SELECT TABLE_NAME FROM information_schema.TABLES
        WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME`,
-      [nomeBanco]
+      [nomeBanco],
     );
 
     console.log("Tabelas criadas/verificadas:");

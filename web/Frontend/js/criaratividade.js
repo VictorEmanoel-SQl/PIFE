@@ -1,9 +1,3 @@
-// ============================================================================
-// criaratividade.js — cadastro de atividade vinculada a um evento
-// Preview, validação (início não pode ser após o fim), pop-ups no lugar de
-// alert/confirm, optimistic UI com rollback e timeout.
-// ============================================================================
-
 document.addEventListener("DOMContentLoaded", async () => {
   const imagem = document.getElementById("imagem");
   const preview = document.getElementById("preview");
@@ -26,9 +20,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Remove o listener de reset pois o botão Cancelar agora navega de volta
-  // (não usa mais type="reset")
-
   const params = new URLSearchParams(window.location.search);
   const eventoId = params.get("evento_id");
 
@@ -40,7 +31,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
-  // Botão Cancelar - volta para a página de detalhes do evento
   const btnCancelar = document.getElementById("cancelar-atividade");
   if (btnCancelar) {
     btnCancelar.addEventListener("click", () => {
@@ -56,7 +46,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const btnSubmit = formAtividade.querySelector('button[type="submit"]');
   const textoOriginal = btnSubmit ? btnSubmit.textContent : "Cadastrar";
 
-  // Início não pode ser posterior ao fim: ao escolher o início, restringe o fim.
   const inputInicio = document.getElementById("inicio");
   const inputFim = document.getElementById("finaliza");
   if (inputInicio && inputFim) {
@@ -119,7 +108,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       const response = await fetch("/atividades", {
         method: "POST",
-        credentials: "include", // envia o cookie de sessão
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(dadosAtividade),
         signal: controller.signal,
@@ -128,13 +117,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       const resultado = await response.json();
 
       if (!response.ok || !resultado.success) {
-        throw new Error(resultado.message || "Não foi possível cadastrar a atividade.");
+        throw new Error(
+          resultado.message || "Não foi possível cadastrar a atividade.",
+        );
       }
 
       cardPendente.remove();
       const outra = await Popup.confirm(
         "Atividade cadastrada com sucesso! Deseja cadastrar outra atividade para este evento?",
-        { titulo: "Sucesso" }
+        { titulo: "Sucesso" },
       );
       if (outra) {
         formAtividade.reset();
@@ -142,7 +133,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.href = `detalhes-evento-admin.html?evento_id=${encodeURIComponent(eventoId)}`;
       }
     } catch (error) {
-      // Rollback do card otimista.
       cardPendente.remove();
       if (error.name === "AbortError") {
         await Popup.alert("O cadastro demorou demais. Tente novamente.", {

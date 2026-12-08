@@ -1,7 +1,7 @@
-// ============================================================================
-// index.js — tela do administrador
-// Busca com paginação, skeleton, debounce, AbortController e timeout.
-// ============================================================================
+
+
+
+
 
 let controllerEventos = null;
 let debounceTimer = null;
@@ -17,7 +17,7 @@ function obterEstadoVazio() {
   return document.querySelector(".estado-vazio");
 }
 
-// ---------- Skeleton ----------
+
 function mostrarSkeletons(qtd = 3) {
   const lista = obterLista();
   if (!lista) return;
@@ -46,7 +46,7 @@ function esconderSkeletons() {
   lista.querySelectorAll(".skeleton-card").forEach((el) => el.remove());
 }
 
-// ---------- Renderização ----------
+
 function criarCardEvento(ev) {
   const card = document.createElement("article");
   card.className = "evento-card";
@@ -182,7 +182,7 @@ function mostrarErroCarregamento(mensagem) {
   btn.onclick = () => carregarEventos(1, modoMeus);
 }
 
-// ---------- Controle de requisições ----------
+
 function criarController() {
   if (controllerEventos) controllerEventos.abort();
   const controller = new AbortController();
@@ -209,7 +209,7 @@ async function buscarEventos({ page = 1, busca = "", meus = false } = {}) {
     if (meus) params.set("meus", "1");
 
     const resposta = await fetch(`/eventos?${params.toString()}`, {
-      credentials: "include", // envia o cookie de sessão
+      credentials: "include", 
       signal: controller.signal,
     });
 
@@ -223,7 +223,7 @@ async function buscarEventos({ page = 1, busca = "", meus = false } = {}) {
     renderizarPaginacao(resultado.pagination);
   } catch (erro) {
     if (erro.name === "AbortError") {
-      // Cancelamento intencional (nova busca/saída da página) não é erro.
+      
       if (controller.tempoEsgotado) {
         mostrarErroCarregamento("A busca demorou demais. Tente novamente.");
       }
@@ -248,7 +248,7 @@ function executarPesquisa(termo) {
   }, 300);
 }
 
-// ---------- Perfil ----------
+
 async function carregarPerfil() {
   try {
     const resposta = await fetch("/perfil", { credentials: "include" });
@@ -274,7 +274,7 @@ async function carregarPerfil() {
   }
 }
 
-// ---------- Solicitações de criação de evento ----------
+
 function renderizarSolicitacoes(solicitacoes) {
   const lista = obterLista();
   const vazio = obterEstadoVazio();
@@ -408,7 +408,7 @@ async function carregarSolicitacoes() {
   }
 }
 
-// ---------- Inicialização ----------
+
 document.addEventListener("DOMContentLoaded", () => {
   carregarPerfil();
   carregarEventos(1, modoMeus);
@@ -468,7 +468,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const texto = link.textContent.trim();
       let chave = "Eventos";
 
-      // "Criar novo evento" navega para a tela de criação
+      
       if (texto.includes("Criar novo evento")) {
         window.location.href = "criareventos.html";
         return;
@@ -525,7 +525,7 @@ window.addEventListener("beforeunload", () => {
   if (controllerEventos) controllerEventos.abort();
 });
 
-// ---------- Modal / ações ----------
+
 function abrirPerfil() {
   localStorage.setItem("paginaOrigem", "administrador.html");
   const modal = document.getElementById("modalPerfil");

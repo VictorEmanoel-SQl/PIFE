@@ -13,16 +13,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   window.history.replaceState({}, document.title, window.location.pathname);
 
   if (aviso === "login_necessario") {
-    ["tipoUsuario", "matricula", "matriculaLogada", "fotoPerfil", "paginaOrigem"].forEach(
-      (chave) => localStorage.removeItem(chave)
-    );
+    [
+      "tipoUsuario",
+      "matricula",
+      "matriculaLogada",
+      "fotoPerfil",
+      "paginaOrigem",
+    ].forEach((chave) => localStorage.removeItem(chave));
     await Popup.alert("Você precisa fazer login para acessar essa página.", {
       titulo: "Acesso restrito",
     });
   } else if (aviso === "acesso_negado") {
     await Popup.error(
       "Você não tem permissão para acessar essa página. Entre com uma conta autorizada.",
-      { titulo: "Acesso negado" }
+      { titulo: "Acesso negado" },
     );
   }
 });
@@ -91,9 +95,12 @@ async function fazerLogin() {
     }
   } catch (error) {
     if (error.name === "AbortError") {
-      await Popup.error("O login demorou demais para responder. Tente novamente.", {
-        titulo: "Tempo esgotado",
-      });
+      await Popup.error(
+        "O login demorou demais para responder. Tente novamente.",
+        {
+          titulo: "Tempo esgotado",
+        },
+      );
     } else {
       console.error("Erro na requisição:", error);
       await Popup.error("Erro ao conectar com o servidor.", {

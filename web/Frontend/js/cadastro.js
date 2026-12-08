@@ -1,8 +1,3 @@
-// ============================================================================
-// cadastro.js — cadastro de participante/organizador com redirecionamento
-// ============================================================================
-
-// Regras usadas tanto na checklist visual quanto na validação do envio
 const TAMANHO_MINIMO_SENHA = 8;
 const REGEX_MAIUSCULA = /[A-Z]/;
 const REGEX_ESPECIAL = /[!@#$%^&*(),.?":{}|<>]/;
@@ -17,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnSubmit = formCadastro.querySelector('button[type="submit"]');
   const textoOriginal = btnSubmit ? btnSubmit.textContent : "Cadastrar";
 
-  // Checklist visual: usa exatamente as mesmas regras validadas no envio
+  
   const inputSenhaCheck = document.getElementById("ocultar_senha");
   const inputConfirmarCheck = document.getElementById("confirmar");
   const itensChecklist = document.querySelectorAll("#requisitos-senha .requisito-item");

@@ -2,7 +2,7 @@
 const inputSenha = document.getElementById("ocultar_senha");
 const inputConfirmar = document.getElementById("confirmar");
 
-// Botões de olho: alterna password/text e troca o SVG (mesmo padrão de login.html)
+
 document.querySelectorAll(".campo-senha .icone-senha").forEach((botao) => {
     const input = botao.parentElement.querySelector("input");
     const iconimg = botao.parentElement.querySelector(".icone-senha img") || botao.querySelector("img");
@@ -84,7 +84,7 @@ if (dia && mes && ano) {
     });
 }
 
-// Limpa os erros personalizados assim que o usuário digita nos campos
+
 if (inputSenha) {
     inputSenha.addEventListener("input", () => inputSenha.setCustomValidity(""));
 }

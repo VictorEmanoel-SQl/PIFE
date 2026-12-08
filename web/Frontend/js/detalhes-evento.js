@@ -1,5 +1,3 @@
-// detalhes-evento.js - detalhe do evento e estado de inscrição do participante
-
 (function inicializar() {
   const id = EventoComum.obterEventoId();
   let inscrito = false;
@@ -16,7 +14,6 @@
     botao.classList.toggle("inscrito", inscrito);
   }
 
-  // O estado da inscrição vem do banco, não do localStorage.
   async function carregarInscricoes() {
     try {
       const resposta = await fetch("/inscricoes/me", {
@@ -31,7 +28,7 @@
       inscrito = (dados.inscricoes || []).some(
         (item) =>
           String(item.evento_id) === String(id) &&
-          (item.atividade_id === null || item.atividade_id === undefined)
+          (item.atividade_id === null || item.atividade_id === undefined),
       );
     } catch (erro) {
       console.warn("Não foi possível carregar as inscrições:", erro);
@@ -49,13 +46,11 @@
     let dados = null;
     try {
       dados = await resposta.json();
-    } catch (erro) {
-      // Resposta sem JSON: tratado como falha abaixo.
-    }
+    } catch (erro) {}
 
     if (!resposta.ok || !dados || !dados.success) {
       throw new Error(
-        (dados && dados.message) || "Não foi possível atualizar a inscrição."
+        (dados && dados.message) || "Não foi possível atualizar a inscrição.",
       );
     }
   }
@@ -89,7 +84,7 @@
 
         if (inscritoAtualmente) {
           const confirmado = await Popup.confirm(
-            "Deseja realmente cancelar sua inscrição neste evento?"
+            "Deseja realmente cancelar sua inscrição neste evento?",
           );
           if (!confirmado) return;
         }
@@ -101,13 +96,13 @@
           await Popup.success(
             inscrito
               ? "Inscrição realizada com sucesso!"
-              : "Inscrição cancelada."
+              : "Inscrição cancelada.",
           );
           atualizarBotao();
         } catch (erro) {
           console.error("Erro ao atualizar inscrição:", erro);
           await Popup.error(
-            erro.message || "Não foi possível atualizar a inscrição."
+            erro.message || "Não foi possível atualizar a inscrição.",
           );
         } finally {
           botao.disabled = false;
@@ -118,7 +113,9 @@
 
   const voltar = document.getElementById("voltar");
   if (voltar) {
-    voltar.addEventListener("click", () => EventoComum.voltar("participante.html"));
+    voltar.addEventListener("click", () =>
+      EventoComum.voltar("participante.html"),
+    );
   }
 
   carregar();

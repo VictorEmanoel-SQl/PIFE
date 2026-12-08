@@ -1,4 +1,3 @@
-// Regras usadas tanto na checklist visual quanto na validação do envio
 const TAMANHO_MINIMO_SENHA = 8;
 const REGEX_MAIUSCULA = /[A-Z]/;
 const REGEX_ESPECIAL = /[!@#$%^&*(),.?":{}|<>]/;
@@ -11,7 +10,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // A checklist também reage ao campo de confirmação
   const inputConfirmar = document.getElementById("confirmarSenha");
   if (inputConfirmar) {
     inputConfirmar.addEventListener("input", senha);
@@ -21,7 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function obterDestinoRetorno() {
   const logado =
-    localStorage.getItem("matriculaLogada") || localStorage.getItem("matricula");
+    localStorage.getItem("matriculaLogada") ||
+    localStorage.getItem("matricula");
   const origem = localStorage.getItem("paginaOrigem");
   if (logado && origem) return origem;
   return "login.html";
@@ -34,7 +33,6 @@ function senha() {
   const valor = inputSenha ? inputSenha.value : "";
   const confirmacao = inputConfirmar ? inputConfirmar.value : "";
 
-  // IDs antigos mantidos para compatibilidade com o código existente
   const resultados = {
     simboloEspecial: REGEX_ESPECIAL.test(valor),
     letraMaiuscula: REGEX_MAIUSCULA.test(valor),
@@ -60,7 +58,9 @@ function mostrarSenha(idInput, idOlho) {
 
   if (!input || !botao) return;
 
-  const iconimg = botao.parentElement.querySelector(".icone-senha img") || botao.querySelector("img");
+  const iconimg =
+    botao.parentElement.querySelector(".icone-senha img") ||
+    botao.querySelector("img");
   const visivel = input.type === "text";
 
   input.type = visivel ? "password" : "text";
@@ -90,7 +90,9 @@ async function salvarSenha(event) {
   const confirmarSenha = inputConfirmar.value;
 
   if (!/^\d{8,14}$/.test(matricula)) {
-    await Popup.alert("A matrícula deve conter entre 8 e 14 dígitos numéricos.");
+    await Popup.alert(
+      "A matrícula deve conter entre 8 e 14 dígitos numéricos.",
+    );
     return;
   }
 
@@ -104,12 +106,16 @@ async function salvarSenha(event) {
   }
 
   if (!temMaiuscula.test(novaSenha)) {
-    await Popup.alert("A senha precisa ter pelo menos uma letra maiúscula (A - Z).");
+    await Popup.alert(
+      "A senha precisa ter pelo menos uma letra maiúscula (A - Z).",
+    );
     return;
   }
 
   if (!temEspecial.test(novaSenha)) {
-    await Popup.alert("A senha precisa ter pelo menos um caractere especial (@ $ % !).");
+    await Popup.alert(
+      "A senha precisa ter pelo menos um caractere especial (@ $ % !).",
+    );
     return;
   }
 
@@ -145,16 +151,23 @@ async function salvarSenha(event) {
 
     if (response.ok && resultado.success) {
       const destino = obterDestinoRetorno();
-      await Popup.success(resultado.message || "Senha redefinida com sucesso!", {
-        titulo: "Senha atualizada!",
-        okText: destino === "login.html" ? "Ir para o Login" : "Voltar ao Painel",
-        redirectTo: destino,
-      });
+      await Popup.success(
+        resultado.message || "Senha redefinida com sucesso!",
+        {
+          titulo: "Senha atualizada!",
+          okText:
+            destino === "login.html" ? "Ir para o Login" : "Voltar ao Painel",
+          redirectTo: destino,
+        },
+      );
       return;
     } else {
-      await Popup.error(resultado.message || "Não foi possível redefinir a senha.", {
-        titulo: "Erro",
-      });
+      await Popup.error(
+        resultado.message || "Não foi possível redefinir a senha.",
+        {
+          titulo: "Erro",
+        },
+      );
     }
   } catch (error) {
     if (error.name === "AbortError") {

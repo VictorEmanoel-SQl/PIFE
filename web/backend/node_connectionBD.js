@@ -1,8 +1,6 @@
 require("dotenv").config();
 const mysql = require("mysql2");
 
-// No Railway, o MySQL injeta MYSQL_PUBLIC_URL / DATABASE_URL.
-// Aceitamos essa URL ou as variáveis DB_* separadas.
 function configUrl() {
   const url =
     process.env.MYSQL_URL ||
@@ -23,7 +21,6 @@ function configUrl() {
 
 const url = configUrl();
 
-// Pool de conexões: várias requisições concorrentes reaproveitam conexões TCP.
 const pool = mysql.createPool({
   host: url ? url.host : process.env.DB_HOST,
   port: url ? url.port : Number(process.env.DB_PORT) || 3306,

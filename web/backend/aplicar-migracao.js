@@ -1,5 +1,3 @@
-// Aplica web/backend/migrate.sql usando as credenciais do .env.
-// Uso: node web/backend/aplicar-migracao.js
 require("dotenv").config();
 
 const fs = require("fs");

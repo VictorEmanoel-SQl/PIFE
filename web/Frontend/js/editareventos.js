@@ -1,6 +1,3 @@
-// editareventos.js - edição de evento com a mesma lógica de criação
-// (validação, preview de imagem, descrição com "Ler mais" e atividades).
-
 const LIMITE_IMAGEM_MB = 2;
 const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
@@ -15,7 +12,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const comAtividadesCampo = document.getElementById("com-atividades");
 
   if (!eventoId) {
-    await Popup.alert("Nenhum evento selecionado para edição.", { titulo: "Atenção" });
+    await Popup.alert("Nenhum evento selecionado para edição.", {
+      titulo: "Atenção",
+    });
     window.location.href = "organizador.html";
     return;
   }
@@ -28,7 +27,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     return caminho.startsWith("/") ? caminho : `/uploads/${caminho}`;
   }
 
-  // Prévia da imagem escolhida (opcional na edição).
   if (imagem && preview) {
     imagem.addEventListener("change", () => {
       const arquivo = imagem.files[0];
@@ -50,7 +48,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Cancelar volta para a página do evento, sem apagar os dados salvos.
   const cancelarEdicao = document.getElementById("cancelar-edicao");
   if (cancelarEdicao) {
     cancelarEdicao.addEventListener("click", () => {
@@ -92,7 +89,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const elemento = document.getElementById(id);
       if (elemento) elemento.value = valor ?? "";
     });
-    if (comAtividadesCampo) comAtividadesCampo.checked = !!evento.com_atividades;
+    if (comAtividadesCampo)
+      comAtividadesCampo.checked = !!evento.com_atividades;
   }
 
   async function carregar() {
@@ -114,11 +112,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         preview.style.display = "block";
       }
       if (icone) icone.style.display = "none";
-      if (inputInicio && inputFim && inputInicio.value) inputFim.min = inputInicio.value;
+      if (inputInicio && inputFim && inputInicio.value)
+        inputFim.min = inputInicio.value;
 
-      document.getElementById("adicionar-atividade").addEventListener("click", () => {
-        window.location.href = `criaratividade.html?evento_id=${encodeURIComponent(eventoId)}`;
-      });
+      document
+        .getElementById("adicionar-atividade")
+        .addEventListener("click", () => {
+          window.location.href = `criaratividade.html?evento_id=${encodeURIComponent(eventoId)}`;
+        });
 
       await carregarAtividades();
     } catch (erro) {
@@ -134,9 +135,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const lista = document.getElementById("lista-atividades-edicao");
     if (!lista) return;
     try {
-      const resposta = await fetch(`/eventos/${encodeURIComponent(eventoId)}/atividades`, {
-        credentials: "include",
-      });
+      const resposta = await fetch(
+        `/eventos/${encodeURIComponent(eventoId)}/atividades`,
+        {
+          credentials: "include",
+        },
+      );
       const resultado = await resposta.json();
       const atividades = (resultado && resultado.atividades) || [];
       lista.innerHTML = "";
@@ -144,7 +148,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!atividades.length) {
         const vazio = document.createElement("p");
         vazio.className = "sem-atividades";
-        vazio.textContent = "Este evento ainda não possui atividades cadastradas.";
+        vazio.textContent =
+          "Este evento ainda não possui atividades cadastradas.";
         lista.appendChild(vazio);
         return;
       }
@@ -162,7 +167,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         lista.appendChild(linha);
       });
     } catch (erro) {
-      lista.innerHTML = '<p class="sem-atividades">Não foi possível carregar as atividades.</p>';
+      lista.innerHTML =
+        '<p class="sem-atividades">Não foi possível carregar as atividades.</p>';
     }
   }
 
@@ -172,9 +178,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const inicio = inputInicio ? inputInicio.value : "";
     const fim = inputFim ? inputFim.value : "";
     if (inicio && fim && inicio > fim) {
-      await Popup.alert("A hora de início não pode ser posterior à hora de finalização.", {
-        titulo: "Horário inválido",
-      });
+      await Popup.alert(
+        "A hora de início não pode ser posterior à hora de finalização.",
+        {
+          titulo: "Horário inválido",
+        },
+      );
       return;
     }
 
@@ -202,7 +211,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       dados.append(chave, elemento ? elemento.value.trim() : "");
     });
     const comAtividades = document.getElementById("com-atividades");
-    dados.append("com_atividades", comAtividades && comAtividades.checked ? "1" : "0");
+    dados.append(
+      "com_atividades",
+      comAtividades && comAtividades.checked ? "1" : "0",
+    );
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 60000);
@@ -216,15 +228,24 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       const resultado = await resposta.json();
       if (!resposta.ok || !resultado.success) {
-        throw new Error(resultado.message || "Não foi possível salvar as alterações.");
+        throw new Error(
+          resultado.message || "Não foi possível salvar as alterações.",
+        );
       }
 
-      await Popup.success("Evento atualizado com sucesso!", { titulo: "Sucesso" });
+      await Popup.success("Evento atualizado com sucesso!", {
+        titulo: "Sucesso",
+      });
       window.location.href = `detalhes-evento-admin.html?evento_id=${encodeURIComponent(eventoId)}`;
     } catch (erro) {
-      await Popup.alert(erro.name === "AbortError" ? "A edição demorou demais. Tente novamente." : `Erro: ${erro.message}`, {
-        titulo: "Erro",
-      });
+      await Popup.alert(
+        erro.name === "AbortError"
+          ? "A edição demorou demais. Tente novamente."
+          : `Erro: ${erro.message}`,
+        {
+          titulo: "Erro",
+        },
+      );
     } finally {
       clearTimeout(timer);
       if (botao) {

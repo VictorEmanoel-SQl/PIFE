@@ -1,7 +1,3 @@
-// ============================================================================
-// auth-guard.js — proteção de rotas + validação da sessão real no servidor
-// ============================================================================
-
 (function protegerRota() {
   const CHAVES_AUTH = [
     "tipoUsuario",

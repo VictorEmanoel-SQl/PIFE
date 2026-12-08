@@ -1,9 +1,3 @@
-// cloudinary.js - upload de imagens com fallback para disco local.
-//
-// Se CLOUDINARY_URL (ou CLOUDINARY_CLOUD_NAME + CLOUDINARY_API_KEY +
-// CLOUDINARY_API_SECRET) estiver configurado, as imagens vão para a nuvem.
-// Caso contrário, continuam em web/uploads/ (modo local/desenvolvimento).
-
 require("dotenv").config();
 
 const fs = require("fs");

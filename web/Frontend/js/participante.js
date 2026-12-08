@@ -1,8 +1,3 @@
-// ============================================================================
-// participante.js — tela do participante
-// Busca com paginação, skeleton, debounce, AbortController e timeout.
-// ============================================================================
-
 let controllerEventos = null;
 let debounceTimer = null;
 let termoAtual = "";
@@ -17,7 +12,6 @@ function obterEstadoVazio() {
   return document.querySelector(".estado-vazio");
 }
 
-// ---------- Skeleton ----------
 function mostrarSkeletons(qtd = 3) {
   const lista = obterLista();
   if (!lista) return;
@@ -46,7 +40,6 @@ function esconderSkeletons() {
   lista.querySelectorAll(".skeleton-card").forEach((el) => el.remove());
 }
 
-// ---------- Renderização ----------
 function criarCardEvento(ev) {
   const card = document.createElement("article");
   card.className = "evento-card";
@@ -94,7 +87,8 @@ function criarCardEvento(ev) {
   card.tabIndex = 0;
   card.style.cursor = "pointer";
   const abrirEvento = () => {
-    window.location.href = "evento-atividades.html?evento_id=" + encodeURIComponent(ev.id || "");
+    window.location.href =
+      "evento-atividades.html?evento_id=" + encodeURIComponent(ev.id || "");
   };
   card.addEventListener("click", abrirEvento);
   card.addEventListener("keydown", (evento) => {
@@ -105,7 +99,7 @@ function criarCardEvento(ev) {
 }
 function renderizarEventos(
   eventos,
-  mensagemVazia = "NENHUM EVENTO ENCONTRADO"
+  mensagemVazia = "NENHUM EVENTO ENCONTRADO",
 ) {
   const lista = obterLista();
   const vazio = obterEstadoVazio();
@@ -114,7 +108,8 @@ function renderizarEventos(
   esconderSkeletons();
   lista.innerHTML = "";
 
-  if (vazio) vazio.querySelectorAll(".btn-recarregar").forEach((b) => b.remove());
+  if (vazio)
+    vazio.querySelectorAll(".btn-recarregar").forEach((b) => b.remove());
 
   if (!eventos.length) {
     if (vazio) {
@@ -195,7 +190,6 @@ function recarregarAbaAtual() {
   }
 }
 
-// ---------- Controle de requisições ----------
 function criarController() {
   if (controllerEventos) controllerEventos.abort();
   const controller = new AbortController();
@@ -221,7 +215,7 @@ async function buscarEventos({ page = 1, busca = "" } = {}) {
     if (busca) params.set("busca", busca);
 
     const resposta = await fetch(`/eventos?${params.toString()}`, {
-      credentials: "include", // envia o cookie de sessão
+      credentials: "include",
       signal: controller.signal,
     });
 
@@ -252,15 +246,19 @@ async function carregarEventos(page = 1) {
   return buscarEventos({ page, busca: termoAtual });
 }
 
-// ---------- Minhas inscrições (dados reais do banco) ----------
 function filtrarEventosInscritos(eventos, busca) {
-  const termo = String(busca || "").trim().toLowerCase();
+  const termo = String(busca || "")
+    .trim()
+    .toLowerCase();
   if (!termo) return eventos;
 
   return eventos.filter((ev) =>
     [ev.titulo, ev.palestrante, ev.organizador, ev.local_eventos].some(
-      (valor) => String(valor ?? "").toLowerCase().includes(termo)
-    )
+      (valor) =>
+        String(valor ?? "")
+          .toLowerCase()
+          .includes(termo),
+    ),
   );
 }
 
@@ -280,13 +278,12 @@ async function carregarInscricoes(busca = termoAtual) {
     let resultado = null;
     try {
       resultado = await resposta.json();
-    } catch (erro) {
-      // Resposta sem JSON: tratado como falha abaixo.
-    }
+    } catch (erro) {}
 
     if (!resposta.ok || !resultado || !resultado.success) {
       throw new Error(
-        (resultado && resultado.message) || "Falha ao carregar suas inscrições."
+        (resultado && resultado.message) ||
+          "Falha ao carregar suas inscrições.",
       );
     }
 
@@ -294,7 +291,7 @@ async function carregarInscricoes(busca = termoAtual) {
       ...new Set(
         (resultado.inscricoes || [])
           .map((item) => item.evento_id)
-          .filter((id) => id !== null && id !== undefined)
+          .filter((id) => id !== null && id !== undefined),
       ),
     ];
 
@@ -304,8 +301,6 @@ async function carregarInscricoes(busca = termoAtual) {
       return;
     }
 
-    // /eventos é paginado; buscar cada evento inscrito diretamente evita
-    // perder inscrições que estejam em páginas não carregadas.
     const eventos = await Promise.all(
       ids.map(async (eventoId) => {
         try {
@@ -315,7 +310,7 @@ async function carregarInscricoes(busca = termoAtual) {
               credentials: "include",
               signal: controller.signal,
               cache: "no-store",
-            }
+            },
           );
           const dados = await respostaEvento.json();
           return respostaEvento.ok && dados.success && dados.evento
@@ -325,7 +320,7 @@ async function carregarInscricoes(busca = termoAtual) {
           if (erro.name === "AbortError") throw erro;
           return null;
         }
-      })
+      }),
     );
 
     renderizarEventos(filtrarEventosInscritos(eventos.filter(Boolean), busca));
@@ -338,9 +333,7 @@ async function carregarInscricoes(busca = termoAtual) {
       return;
     }
     console.error("Erro ao carregar inscrições:", erro);
-    mostrarErroCarregamento(
-      erro.message || "ERRO AO CARREGAR SUAS INSCRIÇÕES"
-    );
+    mostrarErroCarregamento(erro.message || "ERRO AO CARREGAR SUAS INSCRIÇÕES");
   } finally {
     finalizarController(controller);
   }
@@ -358,7 +351,6 @@ function executarPesquisa(termo) {
   }, 300);
 }
 
-// ---------- Perfil ----------
 async function carregarPerfil() {
   try {
     const resposta = await fetch("/perfil", { credentials: "include" });
@@ -384,7 +376,6 @@ async function carregarPerfil() {
   }
 }
 
-// ---------- Inicialização ----------
 document.addEventListener("DOMContentLoaded", () => {
   carregarPerfil();
   carregarEventos(1);
@@ -468,14 +459,12 @@ window.addEventListener("beforeunload", () => {
   if (controllerEventos) controllerEventos.abort();
 });
 
-// ---------- Modal / ações ----------
 function abrirPerfil() {
   localStorage.setItem("paginaOrigem", "participante.html");
   const modal = document.getElementById("modalPerfil");
   if (modal) modal.style.display = "flex";
 }
 
-// Alias mantido por versões anteriores do HTML.
 function abrirPerfilModal() {
   abrirPerfil();
 }

@@ -1,7 +1,3 @@
-// ============================================================================
-// adicionaradm.js — cadastro/promoção de administrador
-// ============================================================================
-
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("formAdicionarAdm");
   const btnSubmit = form.querySelector('button[type="submit"]');

@@ -1,7 +1,3 @@
-// ============================================================================
-// popup.js — pop-ups centralizados no meio da tela com CSS próprio embutido
-// ============================================================================
-
 const Popup = (() => {
   let overlay = null;
   let resolverAtual = null;
@@ -236,7 +232,8 @@ const Popup = (() => {
 
     const callback = resolverAtual;
     const destino = opcoesAtuais.redirectTo;
-    const deveRedirecionar = destino && (modoAtual !== "confirm" || valor === true);
+    const deveRedirecionar =
+      destino && (modoAtual !== "confirm" || valor === true);
 
     resolverAtual = null;
     opcoesAtuais = {};
@@ -298,7 +295,7 @@ const Popup = (() => {
 
     modal.classList.toggle(
       "popup-clicavel",
-      Boolean(tipo !== "confirm" && (opcoes.redirectTo || opcoes.clicarNoCard))
+      Boolean(tipo !== "confirm" && (opcoes.redirectTo || opcoes.clicarNoCard)),
     );
 
     montarBotoes(tipo, opcoes.okText, opcoes.cancelText);

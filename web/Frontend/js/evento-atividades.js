@@ -1,5 +1,3 @@
-// evento-atividades.js - evento do participante com a lista de atividades
-
 (function inicializar() {
   const id = EventoComum.obterEventoId();
   const inscricoes = new Set();
@@ -13,7 +11,6 @@
     if (elemento) elemento.textContent = texto;
   }
 
-  // Estado vindo do banco: nenhum dado de inscrição fica no localStorage.
   async function carregarInscricoes() {
     try {
       const resposta = await fetch("/inscricoes/me", {
@@ -51,13 +48,11 @@
     let dados = null;
     try {
       dados = await resposta.json();
-    } catch (erro) {
-      // Resposta sem JSON: tratado como falha abaixo.
-    }
+    } catch (erro) {}
 
     if (!resposta.ok || !dados || !dados.success) {
       throw new Error(
-        (dados && dados.message) || "Não foi possível atualizar a inscrição."
+        (dados && dados.message) || "Não foi possível atualizar a inscrição.",
       );
     }
   }
@@ -83,8 +78,14 @@
     const dados = document.createElement("div");
     dados.className = "dados-atividade";
     const linhas = [
-      ["fa-regular fa-calendar", EventoComum.formatarData(atividade.data_atividade)],
-      ["fa-regular fa-clock", `${EventoComum.formatarHora(atividade.hora_inicio)} - ${EventoComum.formatarHora(atividade.hora_fim)}`],
+      [
+        "fa-regular fa-calendar",
+        EventoComum.formatarData(atividade.data_atividade),
+      ],
+      [
+        "fa-regular fa-clock",
+        `${EventoComum.formatarHora(atividade.hora_inicio)} - ${EventoComum.formatarHora(atividade.hora_fim)}`,
+      ],
       ["fa-solid fa-location-dot", atividade.local_atividade || ""],
     ];
     linhas.forEach(([icone, texto]) => {
@@ -99,7 +100,9 @@
     const publico = document.createElement("div");
     publico.className = "publico";
     publico.innerHTML = '<i class="fa-solid fa-users" aria-hidden="true"></i>';
-    publico.appendChild(document.createTextNode(atividade.palestrante || "Público Aberto"));
+    publico.appendChild(
+      document.createTextNode(atividade.palestrante || "Público Aberto"),
+    );
     detalhes.appendChild(publico);
 
     const rodape = document.createElement("div");
@@ -120,7 +123,7 @@
 
       if (inscrito) {
         const confirmado = await Popup.confirm(
-          "Deseja realmente cancelar sua inscrição nesta atividade?"
+          "Deseja realmente cancelar sua inscrição nesta atividade?",
         );
         if (!confirmado) return;
       }
@@ -138,7 +141,9 @@
         atualizarBotao();
       } catch (erro) {
         console.error("Erro ao atualizar inscrição:", erro);
-        await Popup.error(erro.message || "Não foi possível atualizar a inscrição.");
+        await Popup.error(
+          erro.message || "Não foi possível atualizar a inscrição.",
+        );
       } finally {
         botao.disabled = false;
       }
@@ -181,12 +186,16 @@
       return;
     }
 
-    atividades.forEach((atividade) => lista.appendChild(criarAtividade(atividade)));
+    atividades.forEach((atividade) =>
+      lista.appendChild(criarAtividade(atividade)),
+    );
   }
 
   const voltar = document.getElementById("voltar");
   if (voltar) {
-    voltar.addEventListener("click", () => EventoComum.voltar("participante.html"));
+    voltar.addEventListener("click", () =>
+      EventoComum.voltar("participante.html"),
+    );
   }
 
   carregar();

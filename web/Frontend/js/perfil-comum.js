@@ -1,9 +1,3 @@
-// ============================================================================
-// perfil-comum.js — foto e menu de perfil nas telas de evento do participante
-// Carregar depois de popup.js. Não depende de participante.js (que só existe
-// no dashboard e também carrega/eventos/pesquisa).
-// ============================================================================
-
 async function carregarPerfil() {
   try {
     const resposta = await fetch("/perfil", {
@@ -26,7 +20,6 @@ async function carregarPerfil() {
     }
 
     if (img) {
-      // Se a foto antiga não existir mais, volta ao ícone padrão.
       img.onerror = () => {
         img.style.display = "none";
         if (icone) icone.style.display = "";
@@ -41,14 +34,11 @@ async function carregarPerfil() {
 }
 
 function abrirPerfil() {
-  // Mantém o retorno ao dashboard: se registrar a página de evento aqui,
-  // o botão "Voltar" usaria a própria página como destino (loop).
   localStorage.setItem("paginaOrigem", "participante.html");
   const modal = document.getElementById("modalPerfil");
   if (modal) modal.style.display = "flex";
 }
 
-// Alias mantido por versões anteriores do HTML.
 function abrirPerfilModal() {
   abrirPerfil();
 }

@@ -1,8 +1,3 @@
-// administrador-solicitacoes.js
-// Versão final das telas de solicitação (layout das imagens enviadas).
-// Carregado depois de administrador.js: substitui renderizarSolicitacoes()
-// e carregarSolicitacoes() com o visual aprovado.
-
 function formatarDataSolicitacao(valor) {
   if (!valor) return "";
   const data = new Date(String(valor).slice(0, 10) + "T00:00:00");

@@ -1,7 +1,3 @@
-// sessoes.js - store de sessões do express-session em MySQL.
-// Substitui o MemoryStore: sessões sobrevivem a reinícios e funcionam
-// com múltiplas instâncias (desde que apontem para o mesmo banco).
-
 require("dotenv").config();
 
 const session = require("express-session");
@@ -34,9 +30,10 @@ class MySQLSessionStore extends session.Store {
     super();
     this._pronto = db
       .queryAsync(SQL_CRIAR)
-      .catch((erro) => console.error("[sessoes] erro ao criar tabela:", erro.message));
+      .catch((erro) =>
+        console.error("[sessoes] erro ao criar tabela:", erro.message),
+      );
 
-    // Remove sessões expiradas a cada 15 minutos.
     this._limpeza = setInterval(() => this.limparExpiradas(), 15 * 60 * 1000);
     if (this._limpeza.unref) this._limpeza.unref();
   }
@@ -57,11 +54,12 @@ class MySQLSessionStore extends session.Store {
       await this._pronto;
       const linhas = await db.queryAsync(
         "SELECT sessao, expirado_em FROM sessoes WHERE sid = ? LIMIT 1",
-        [sid]
+        [sid],
       );
       if (!linhas.length) return cb(null, null);
 
-      const expirado = Number(linhas[0].expirado_em) < Math.floor(Date.now() / 1000);
+      const expirado =
+        Number(linhas[0].expirado_em) < Math.floor(Date.now() / 1000);
       if (expirado) {
         await db.queryAsync("DELETE FROM sessoes WHERE sid = ?", [sid]);
         return cb(null, null);
@@ -82,7 +80,7 @@ class MySQLSessionStore extends session.Store {
         `INSERT INTO sessoes (sid, sessao, expirado_em)
          VALUES (?, ?, ?)
          ON DUPLICATE KEY UPDATE sessao = VALUES(sessao), expirado_em = VALUES(expirado_em)`,
-        [sid, JSON.stringify(sessao), expiracao(sessao)]
+        [sid, JSON.stringify(sessao), expiracao(sessao)],
       );
       return cb && cb(null);
     } catch (erro) {
@@ -104,10 +102,10 @@ class MySQLSessionStore extends session.Store {
   async touch(sid, sessao, cb) {
     try {
       await this._pronto;
-      await db.queryAsync(
-        "UPDATE sessoes SET expirado_em = ? WHERE sid = ?",
-        [expiracao(sessao), sid]
-      );
+      await db.queryAsync("UPDATE sessoes SET expirado_em = ? WHERE sid = ?", [
+        expiracao(sessao),
+        sid,
+      ]);
       return cb && cb(null);
     } catch (erro) {
       return cb && cb(erro);

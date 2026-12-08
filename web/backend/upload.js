@@ -1,4 +1,3 @@
-// upload.js - multer em memória (o destino final é decidido por cloudinary.js)
 const multer = require("multer");
 
 const LIMITE_MB = Number(process.env.UPLOAD_MAX_MB) || 2;
@@ -11,8 +10,6 @@ const extensoes = {
   "image/gif": ".gif",
 };
 
-// memoryStorage mantém o arquivo em req.file.buffer, permitindo enviar
-// diretamente para o Cloudinary ou gravar em disco como fallback.
 const storage = multer.memoryStorage();
 
 const upload = multer({
