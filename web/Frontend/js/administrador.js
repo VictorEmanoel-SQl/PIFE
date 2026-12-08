@@ -88,6 +88,11 @@ function criarCardEvento(ev) {
     info.appendChild(p);
   });
 
+  const status = document.createElement("span");
+  status.className = `status-evento status-${TempoEvento.status(ev)}`;
+  status.textContent = TempoEvento.rotulo(ev);
+  info.appendChild(status);
+
   card.appendChild(info);
 
   card.setAttribute("role", "link");

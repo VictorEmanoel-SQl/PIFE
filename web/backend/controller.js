@@ -51,6 +51,16 @@ function flagAtividades(valor) {
     : 0;
 }
 
+// Impede criar um evento que já terminou (a edição de eventos antigos continua
+// permitida — o sistema apenas passa a saber que ele já ocorreu).
+function eventoNoPassado(dataEvento, horaFim) {
+  if (!dataEvento) return false;
+  const fim = new Date(
+    `${String(dataEvento).slice(0, 10)}T${String(horaFim || "23:59").slice(0, 5)}:00`,
+  );
+  return !Number.isNaN(fim.getTime()) && fim.getTime() < Date.now();
+}
+
 // Eventos antigos podem ter o caminho da imagem gravado de outro jeito.
 // Se o arquivo existir em web/uploads, devolvemos sempre /uploads/<arquivo>.
 function imagemEventoParaResposta(valor) {
@@ -344,6 +354,14 @@ router.post(
         success: false,
         message:
           "Preencha todos os campos e informe vagas como inteiro positivo.",
+      });
+    }
+
+    if (eventoNoPassado(data_evento, hora_fim)) {
+      await removerImagem(null, req.file);
+      return res.status(400).json({
+        success: false,
+        message: "A data informada já passou. Escolha uma data futura.",
       });
     }
 

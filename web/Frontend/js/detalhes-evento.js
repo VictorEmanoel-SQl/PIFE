@@ -20,6 +20,16 @@
     const imagem = document.getElementById("imagem-evento");
     if (imagem) aplicarImagemEvento(imagem, evento.imagem_evento);
 
+    const info = document.querySelector(".informacoes-evento-detalhes");
+    if (info && !document.getElementById("status-evento")) {
+      const badge = document.createElement("span");
+      badge.id = "status-evento";
+      badge.className = `status-evento status-${TempoEvento.status(evento)}`;
+      badge.textContent = TempoEvento.rotulo(evento);
+      const dados = info.querySelector(".dados-evento");
+      info.insertBefore(badge, dados || null);
+    }
+
     const link = document.getElementById("ver-atividades");
     if (link) {
       link.href = `evento-atividades.html?evento_id=${encodeURIComponent(evento.id || id)}`;

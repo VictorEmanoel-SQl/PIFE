@@ -94,12 +94,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   async function carregar() {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 60000);
     try {
       const resposta = await fetch(`/eventos/${encodeURIComponent(eventoId)}`, {
         credentials: "include",
-        signal: controller.signal,
       });
       const resultado = await resposta.json();
       if (!resposta.ok || !resultado.success) {
@@ -126,8 +123,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       await Popup.error(erro.message || "Não foi possível carregar o evento.", {
         titulo: "Erro",
       });
-    } finally {
-      clearTimeout(timer);
     }
   }
 
@@ -187,6 +182,33 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
+    const data = document.getElementById("data").value;
+    if (!data || !inicio || !fim) {
+      await Popup.alert("Informe a data e os horários do evento.", {
+        titulo: "Data inválida",
+      });
+      return;
+    }
+
+    // Eventos que já aconteceram continuam editáveis: só impedimos que a
+    // pessoa coloque uma data nova que já passou.
+    const anterior = eventoOriginal || {};
+    const mudouData =
+      data !== String(anterior.data_evento || "").slice(0, 10) ||
+      inicio !== String(anterior.hora_inicio || "").slice(0, 5) ||
+      fim !== String(anterior.hora_fim || "").slice(0, 5);
+    if (
+      mudouData &&
+      TempoEvento.status({ data_evento: data, hora_inicio: inicio, hora_fim: fim }) ===
+        "concluido"
+    ) {
+      await Popup.alert(
+        "Essa data e esse horário já passaram. Escolha um momento futuro.",
+        { titulo: "Data inválida" },
+      );
+      return;
+    }
+
     const botao = form.querySelector('button[type="submit"]');
     const textoOriginal = botao ? botao.textContent : "Salvar alterações";
     if (botao) {
@@ -216,15 +238,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       comAtividades && comAtividades.checked ? "1" : "0",
     );
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 60000);
-
     try {
       const resposta = await fetch(`/eventos/${encodeURIComponent(eventoId)}`, {
         method: "PUT",
         credentials: "include",
         body: dados,
-        signal: controller.signal,
       });
       const resultado = await resposta.json();
       if (!resposta.ok || !resultado.success) {
@@ -238,16 +256,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       window.location.href = `detalhes-evento-admin.html?evento_id=${encodeURIComponent(eventoId)}`;
     } catch (erro) {
-      await Popup.alert(
-        erro.name === "AbortError"
-          ? "A edição demorou demais. Tente novamente."
-          : `Erro: ${erro.message}`,
-        {
-          titulo: "Erro",
-        },
-      );
+      await Popup.alert(`Erro: ${erro.message}`, {
+        titulo: "Erro",
+      });
     } finally {
-      clearTimeout(timer);
       if (botao) {
         botao.disabled = false;
         botao.textContent = textoOriginal;

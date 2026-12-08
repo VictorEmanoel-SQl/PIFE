@@ -152,6 +152,29 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
+    const dataEvento = document.getElementById("data").value;
+    const horaInicio = inputInicio ? inputInicio.value : "";
+    const horaFim = inputFim ? inputFim.value : "";
+    if (!dataEvento || !horaInicio || !horaFim) {
+      await Popup.alert("Informe a data e os horários do evento.", {
+        titulo: "Data inválida",
+      });
+      return;
+    }
+    if (
+      TempoEvento.status({
+        data_evento: dataEvento,
+        hora_inicio: horaInicio,
+        hora_fim: horaFim,
+      }) === "concluido"
+    ) {
+      await Popup.alert(
+        "A data informada já passou. Escolha uma data e horários futuros.",
+        { titulo: "Data inválida" },
+      );
+      return;
+    }
+
     let arquivoImagem = imagem && imagem.files[0];
     const recortada = await imagemRecortada();
     if (recortada && recortada.type === "image/jpeg" && recortada.size > 100) {

@@ -81,6 +81,11 @@ function criarCardEvento(ev) {
     info.appendChild(p);
   });
 
+  const status = document.createElement("span");
+  status.className = `status-evento status-${TempoEvento.status(ev)}`;
+  status.textContent = TempoEvento.rotulo(ev);
+  info.appendChild(status);
+
   card.appendChild(info);
 
   card.setAttribute("role", "link");
@@ -419,6 +424,11 @@ document.addEventListener("DOMContentLoaded", () => {
       let chave = "Eventos";
       if (texto.includes("Minhas inscrições")) chave = "Minhas inscrições";
       else if (texto.includes("Meus certificados")) chave = "Meus certificados";
+
+      if (chave === "Meus certificados") {
+        window.location.href = "certificados.html";
+        return;
+      }
 
       if (abas[chave]) {
         if (tituloPagina) tituloPagina.textContent = abas[chave].titulo;

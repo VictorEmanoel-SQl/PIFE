@@ -12,6 +12,8 @@ O projeto é uma aplicação **Node/Express + MySQL**: o Express serve o fronten
 - Visualização e busca de eventos com paginação;
 - Inscrição/cancelamento em eventos e atividades;
 - Acompanhamento das próprias inscrições;
+- Situação temporal dos eventos (“Ainda vai ocorrer”, “Acontecendo agora”, “Já ocorreu”);
+- Certificado de participação dinâmico, disponível após o término do evento, com nome do participante, evento, data, duração e organizador;
 - Foto de perfil e redefinição de senha.
 
 ### Organizador

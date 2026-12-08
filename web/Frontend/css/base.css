@@ -170,6 +170,22 @@ button:disabled {
   transition: transform 0.1s;
 }
 
+/* ---------- Situação temporal do evento ---------- */
+.status-evento {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.status-futuro { background: #176b1d; }
+.status-andamento { background: #b26a00; }
+.status-concluido { background: #5f6368; }
+.status-indefinido { background: #9a9a9a; }
+
 /* ---------- Descrição longa: 3 linhas + "Ler mais" ---------- */
 .descricao-limitada {
   display: -webkit-box;

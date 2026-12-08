@@ -29,6 +29,8 @@
       "validacao-presenca.html": ["organizador", "admin"],
       "adicionaradm.html": ["admin"],
       "participante.html": ["participante"],
+      "certificados.html": ["participante"],
+      "certificado.html": ["participante"],
       "evento-atividades.html": ["participante"],
       "detalhes-evento.html": ["participante"],
       "alterarfoto.html": ["participante", "organizador", "admin"],
