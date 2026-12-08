@@ -920,15 +920,54 @@ router.get("/inscricoes/me", exigirParticipante, async (req, res) => {
 // Inscritos reais do evento para a tela de validação de presença.
 router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
   try {
-    const [linhas] = await queryWithTimeout(
-      `SELECT i.id, i.evento_id, i.atividade_id, i.status, i.criado_em,
-              p.matricula, p.nome, p.email
-       FROM inscricao i
-       JOIN participante p ON p.matricula = i.participante_matricula
-       WHERE i.evento_id = ? AND i.status = 'inscrito'
-       ORDER BY i.criado_em DESC`,
-      [req.params.id],
-    );
+    let linhas;
+    try {
+      [linhas] = await queryWithTimeout(
+        `SELECT i.id, i.evento_id, i.atividade_id, i.status, i.criado_em,
+                p.matricula, p.nome, p.email
+         FROM inscricao i
+         JOIN participante p ON p.matricula = i.participante_matricula
+         WHERE i.evento_id = ? AND i.status = 'inscrito'
+         ORDER BY i.criado_em DESC`,
+        [req.params.id],
+      );
+    } catch (erro) {
+      // Bancos mais antigos podem não ter alguma coluna usada no JOIN.
+      console.warn(
+        "[inscricoes] consulta completa falhou, tentando consulta simplificada:",
+        erro.message,
+      );
+      const [inscricoes] = await queryWithTimeout(
+        `SELECT id, participante_matricula, evento_id, atividade_id, status
+         FROM inscricao
+         WHERE evento_id = ? AND status = 'inscrito'
+         ORDER BY id DESC`,
+        [req.params.id],
+      );
+      const matriculas = [
+        ...new Set(inscricoes.map((item) => item.participante_matricula)),
+      ];
+      let usuarios = [];
+      if (matriculas.length) {
+        const marcadores = matriculas.map(() => "?").join(",");
+        [usuarios] = await queryWithTimeout(
+          `SELECT matricula, nome, email FROM participante
+           WHERE matricula IN (${marcadores})`,
+          matriculas,
+        );
+      }
+      const porMatricula = new Map(
+        usuarios.map((usuario) => [String(usuario.matricula), usuario]),
+      );
+      linhas = inscricoes.map((item) => ({
+        ...item,
+        ...(porMatricula.get(String(item.participante_matricula)) || {
+          nome: item.participante_matricula,
+          email: "",
+        }),
+        criado_em: null,
+      }));
+    }
 
     return res.json({
       success: true,

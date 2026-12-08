@@ -61,9 +61,25 @@
           "O servidor ainda não tem a rota de inscrições. Reinicie o backend.",
         );
       }
-      if (!resposta.ok) throw new Error("Falha ao carregar inscrições.");
+      if (!resposta.ok) {
+        let detalhe = "";
+        try {
+          const corpo = await resposta.json();
+          if (corpo && corpo.message) detalhe = ` (${corpo.message})`;
+        } catch (erro) {
+          detalhe = " (resposta não é JSON)";
+        }
+        throw new Error(
+          `Falha ao carregar inscrições — HTTP ${resposta.status}${detalhe}`,
+        );
+      }
 
-      const dados = await resposta.json();
+      let dados = null;
+      try {
+        dados = await resposta.json();
+      } catch (erro) {
+        throw new Error("O servidor devolveu uma resposta inválida.");
+      }
       if (!dados.success) {
         throw new Error(dados.message || "Falha ao carregar inscrições.");
       }
