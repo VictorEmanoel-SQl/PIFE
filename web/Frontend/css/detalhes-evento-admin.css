@@ -57,6 +57,13 @@
 .botoes-evento button {
   flex: 1;
   min-width: 80px;
+  padding: 11px 18px;
+  font-size: 15px;
+}
+
+.validacao-admin button.btn-evento {
+  padding: 11px 20px;
+  font-size: 15px;
 }
 
 .evento-detalhes-admin h3 {
@@ -71,7 +78,7 @@
   justify-content: space-between;
   gap: 10px;
   margin-top: 15px;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--cor-primaria);
 }
 
