@@ -1,8 +1,3 @@
-
-
-
-
-
 let controllerEventos = null;
 let debounceTimer = null;
 let termoAtual = "";
