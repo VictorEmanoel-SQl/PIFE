@@ -3,8 +3,24 @@ const fs = require("fs");
 const path = require("path");
 const db = require("./node_connectionBD");
 
+function nomeBancoAtual() {
+  if (process.env.DB_NAME) return process.env.DB_NAME;
+
+  const url =
+    process.env.MYSQL_URL ||
+    process.env.MYSQL_PUBLIC_URL ||
+    process.env.DATABASE_URL ||
+    process.env.DB_URL;
+  if (url) {
+    const partes = /^mysql:\/\/([^:]+):([^@]+)@([^:/]+)(?::(\d+))?\/([^?]+)/i.exec(url);
+    if (partes) return decodeURIComponent(partes[5]);
+  }
+  return "LDS";
+}
+
 async function main() {
-  const nomeBanco = process.env.DB_NAME || "LDS";
+  const nomeBanco = nomeBancoAtual();
+  console.log(`Banco: ${nomeBanco}`);
   const sqlBruto = fs.readFileSync(path.join(__dirname, "migrate.sql"), "utf8");
 
   const sql = sqlBruto
@@ -23,9 +39,9 @@ async function main() {
     .filter((parte) => parte.length > 0);
 
   try {
-    await db.queryAsync(`CREATE DATABASE IF NOT EXISTS \`${nomeBanco}\``);
-    await db.queryAsync(`USE \`${nomeBanco}\``);
-
+    // O pool já está conectado ao banco correto (DB_NAME ou MYSQL_URL).
+    // Não executamos CREATE/USE: isso trocaria a conexão de um pool e os
+    // comandos seguintes poderiam cair em outro banco.
     let aplicados = 0;
     for (const comando of comandos) {
       if (/^USE\b/i.test(comando)) continue;
