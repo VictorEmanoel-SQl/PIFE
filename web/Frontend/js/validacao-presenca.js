@@ -52,8 +52,19 @@
         throw new Error("Sessão expirada. Faça login novamente.");
       }
       if (resposta.status === 403) {
+        let detalhe = "";
+        try {
+          const corpo = await resposta.json();
+          if (corpo && corpo.message) detalhe = ` (${corpo.message})`;
+        } catch (erro) {}
+        if (detalhe.includes("eventos que criou")) {
+          const formulario = document.getElementById("form-participante");
+          if (formulario) formulario.remove();
+          const botaoTopo = document.getElementById("btn-adicionar-topo");
+          if (botaoTopo) botaoTopo.remove();
+        }
         throw new Error(
-          "Acesso negado. Abra esta tela como organizador ou administrador.",
+          `Acesso negado. Abra esta tela como organizador ou administrador.${detalhe}`,
         );
       }
       if (resposta.status === 404) {

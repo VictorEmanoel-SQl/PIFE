@@ -1,6 +1,47 @@
 ﻿(function inicializar() {
   const id = EventoComum.obterEventoId();
 
+  async function usuarioLogado() {
+    try {
+      const resposta = await fetch("/sessao", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!resposta.ok) return null;
+      const dados = await resposta.json();
+      return dados.usuario || null;
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  function aplicarPermissoes(evento, usuario) {
+    const ehAdmin = usuario && usuario.tipo === "admin";
+    const ehCriador =
+      usuario &&
+      String(usuario.matricula) === String(evento.criado_por_matricula || "");
+    const podeGerenciar = ehAdmin || ehCriador;
+
+    const titulo = document.getElementById("titulo-secao-evento");
+    if (titulo) titulo.textContent = podeGerenciar ? "Meu evento" : "Evento";
+
+    if (podeGerenciar) return;
+
+    // Organizador só gerencia os eventos que ele mesmo criou.
+    const botoesEvento = document.querySelector(".botoes-evento");
+    if (botoesEvento) botoesEvento.remove();
+
+    const validacao = document.querySelector(".validacao-admin");
+    if (validacao) validacao.remove();
+
+    const adicionar = document.getElementById("btn-adicionar-atividade");
+    if (adicionar) adicionar.remove();
+
+    document
+      .querySelectorAll(".botoes-atividade button")
+      .forEach((botao) => botao.remove());
+  }
+
   function definirTexto(seletor, texto) {
     const elemento = document.querySelector(seletor);
     if (elemento) elemento.textContent = texto;
@@ -137,6 +178,7 @@
       EventoComum.carregarAtividades(id),
     ]);
     const eventoId = encodeURIComponent(evento.id || id);
+    aplicarPermissoes(evento, await usuarioLogado());
 
     definirTexto("#titulo-evento", evento.titulo || "Evento");
     definirTexto("#data-evento", EventoComum.formatarData(evento.data_evento));

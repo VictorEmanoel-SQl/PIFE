@@ -227,6 +227,8 @@ body {
 .opcao input[type="radio"] {
     appearance: none;
 
+    flex: 0 0 32px;
+    box-sizing: border-box;
     width: 32px;
     height: 32px;
 
@@ -445,6 +447,7 @@ body {
 
 
     .opcao input[type="radio"] {
+        flex-basis: 25px;
         width: 25px;
         height: 25px;
 

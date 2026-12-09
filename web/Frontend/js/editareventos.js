@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const campos = {
       titulo: evento.titulo,
       palestrante: evento.palestrante,
-      organizador: evento.organizador,
+      tipo_evento: evento.tipo_evento,
       data: evento.data_evento,
       inicio: evento.hora_inicio ? String(evento.hora_inicio).slice(0, 5) : "",
       finaliza: evento.hora_fim ? String(evento.hora_fim).slice(0, 5) : "",
@@ -219,7 +219,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     [
       ["titulo", "titulo"],
       ["palestrante", "palestrante"],
-      ["organizador", "organizador"],
+      ["tipo_evento", "tipo_evento"],
       ["data_evento", "data"],
       ["hora_inicio", "inicio"],
       ["hora_fim", "finaliza"],

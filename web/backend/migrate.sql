@@ -143,6 +143,34 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 ALTER TABLE solicitacoes_evento MODIFY COLUMN imagem_evento VARCHAR(500) DEFAULT NULL;
 
+-- ---------- tipo de evento (Minicurso, Palestra ou Reunião) ----------
+SET @sql = (
+  SELECT IF(COUNT(*) = 0,
+    'ALTER TABLE eventos ADD COLUMN tipo_evento ENUM(''Minicurso'', ''Palestra'', ''Reunião'') DEFAULT NULL AFTER palestrante',
+    'SELECT 1')
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = 'LDS' AND TABLE_NAME = 'eventos' AND COLUMN_NAME = 'tipo_evento'
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+  SELECT IF(COUNT(*) = 0,
+    'ALTER TABLE solicitacoes_evento ADD COLUMN tipo_evento ENUM(''Minicurso'', ''Palestra'', ''Reunião'') DEFAULT NULL AFTER palestrante',
+    'SELECT 1')
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = 'LDS' AND TABLE_NAME = 'solicitacoes_evento' AND COLUMN_NAME = 'tipo_evento'
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (
+  SELECT IF(COUNT(*) = 0,
+    'ALTER TABLE atividades ADD COLUMN tipo_evento ENUM(''Minicurso'', ''Palestra'', ''Reunião'') DEFAULT NULL AFTER palestrante',
+    'SELECT 1')
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = 'LDS' AND TABLE_NAME = 'atividades' AND COLUMN_NAME = 'tipo_evento'
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 -- ---------- sessões persistentes ----------
 CREATE TABLE IF NOT EXISTS sessoes (
   sid VARCHAR(255) NOT NULL PRIMARY KEY,

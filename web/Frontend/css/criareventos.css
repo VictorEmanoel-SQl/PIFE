@@ -224,6 +224,7 @@ body {
 }
 
 .campo input,
+.campo select,
 .campo textarea {
     width: 100%;
     border: 2px solid #80957e;
@@ -235,7 +236,8 @@ body {
     outline-color: #205c1d;
 }
 
-.campo input {
+.campo input,
+.campo select {
     height: 38px;
 }
 

@@ -1,8 +1,7 @@
-require("dotenv").config();
-
+// Usa a mesma conexão do aplicativo: funciona com DB_HOST ou MYSQL_URL.
 const fs = require("fs");
 const path = require("path");
-const mysql = require("mysql2/promise");
+const db = require("./node_connectionBD");
 
 async function main() {
   const nomeBanco = process.env.DB_NAME || "LDS";
@@ -23,30 +22,24 @@ async function main() {
     )
     .filter((parte) => parte.length > 0);
 
-  const conexao = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-  });
-
   try {
-    await conexao.query(`CREATE DATABASE IF NOT EXISTS \`${nomeBanco}\``);
-    await conexao.query(`USE \`${nomeBanco}\``);
+    await db.queryAsync(`CREATE DATABASE IF NOT EXISTS \`${nomeBanco}\``);
+    await db.queryAsync(`USE \`${nomeBanco}\``);
 
     let aplicados = 0;
     for (const comando of comandos) {
       if (/^USE\b/i.test(comando)) continue;
-      await conexao.query(comando);
+      await db.queryAsync(comando);
       aplicados += 1;
     }
 
-    const [colunas] = await conexao.query(
+    const colunas = await db.queryAsync(
       `SELECT COLUMN_NAME FROM information_schema.COLUMNS
        WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'eventos'
          AND COLUMN_NAME IN ('criado_por_matricula', 'criado_por_nome')`,
       [nomeBanco]
     );
-    const [tabelas] = await conexao.query(
+    const tabelas = await db.queryAsync(
       `SELECT TABLE_NAME FROM information_schema.TABLES
        WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'solicitacoes_evento'`,
       [nomeBanco]
@@ -56,7 +49,7 @@ async function main() {
     console.log(`Colunas em eventos: ${colunas.map((c) => c.COLUMN_NAME).join(", ") || "nenhuma"}`);
     console.log(`Tabela solicitacoes_evento: ${tabelas.length ? "presente" : "AUSENTE"}`);
   } finally {
-    await conexao.end();
+    await new Promise((resolve) => db.end(resolve));
   }
 }
 

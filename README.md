@@ -82,13 +82,21 @@ cp .env.example .env          # no Windows: copy .env.example .env
 mysql -u root -p < web/backend/schema.sql
 ```
 
-3. Inicie o servidor:
+3. Atualize um banco já existente (coluna `tipo_evento` etc.):
+
+```bash
+node web/backend/aplicar-migracao.js
+```
+
+> No Railway, faça o deploy do código e rode esse comando no **shell do serviço do app** (não no do MySQL): ele usa a mesma conexão do aplicativo, então funciona com `MYSQL_URL`/`DATABASE_URL`. Alternativamente, abra o MySQL do Railway em **Query** e rode `web/backend/migrate.sql`. A migração é idempotente — pode ser executada quantas vezes for preciso.
+
+4. Inicie o servidor:
 
 ```bash
 npm start          # ou: npm run dev (recarrega ao alterar arquivos)
 ```
 
-4. Acesse `http://localhost:3000`.
+5. Acesse `http://localhost:3000`.
 
 > O primeiro administrador deve ser inserido manualmente na tabela `administrador` (com `nivel = 'admin'` e senha gerada com bcrypt), ou via fluxo de cadastro/promoção disponível no sistema.
 

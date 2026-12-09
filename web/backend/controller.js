@@ -45,6 +45,8 @@ function exigirParticipante(req, res, next) {
   return next();
 }
 
+const TIPOS_EVENTO = ["Minicurso", "Palestra", "Reunião"];
+
 function flagAtividades(valor) {
   return valor === true || valor === 1 || valor === "1" || valor === "true"
     ? 1
@@ -328,7 +330,7 @@ router.post(
       titulo,
       palestrante: palestranteBody,
       categoria,
-      organizador,
+      tipo_evento,
       data_evento,
       hora_inicio,
       hora_fim,
@@ -340,6 +342,14 @@ router.post(
     const palestrante = palestranteBody || categoria;
     const comAtividades = flagAtividades(com_atividades);
 
+    if (!TIPOS_EVENTO.includes(tipo_evento)) {
+      if (req.file) await removerImagem(null, req.file);
+      return res.status(400).json({
+        success: false,
+        message: "Escolha um tipo de evento: Minicurso, Palestra ou Reunião.",
+      });
+    }
+
     if (!req.file) {
       return res
         .status(400)
@@ -349,7 +359,7 @@ router.post(
     const campos = [
       titulo,
       palestrante,
-      organizador,
+      tipo_evento,
       data_evento,
       hora_inicio,
       hora_fim,
@@ -382,20 +392,22 @@ router.post(
     try {
       const imagem_evento = await salvarImagem(req.file, "eventos");
       const usuario = req.session.usuario;
+      const organizador = usuario.nome || "";
 
       if (usuario.tipo !== "admin") {
         const resultado = await queryWithTimeout(
           `INSERT INTO solicitacoes_evento (
-           titulo, imagem_evento, palestrante, organizador,
+           titulo, imagem_evento, palestrante, organizador, tipo_evento,
            data_evento, hora_inicio, hora_fim,
            local_eventos, numero_vagas, com_atividades,
            solicitante_matricula, solicitante_nome
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             titulo,
             imagem_evento,
             palestrante,
             organizador,
+            tipo_evento,
             data_evento,
             hora_inicio,
             hora_fim,
@@ -416,16 +428,17 @@ router.post(
 
       const resultado = await queryWithTimeout(
         `INSERT INTO eventos (
-         titulo, imagem_evento, palestrante, organizador,
+         titulo, imagem_evento, palestrante, organizador, tipo_evento,
          data_evento, hora_inicio, hora_fim,
          local_eventos, numero_vagas, com_atividades,
          criado_por_matricula, criado_por_nome
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           titulo,
           imagem_evento,
           palestrante,
           organizador,
+          tipo_evento,
           data_evento,
           hora_inicio,
           hora_fim,
@@ -455,7 +468,7 @@ router.post(
 router.get("/eventos/:id", exigirLogin, async (req, res) => {
   try {
     const linhas = await queryWithTimeout(
-      `SELECT id, titulo, imagem_evento, palestrante, organizador,
+      `SELECT id, titulo, imagem_evento, palestrante, organizador, tipo_evento,
               data_evento, hora_inicio, hora_fim,
               local_eventos, numero_vagas, com_atividades,
               criado_por_matricula, criado_por_nome, criado_em
@@ -488,7 +501,7 @@ router.put(
       titulo,
       palestrante: palestranteBody,
       categoria,
-      organizador,
+      tipo_evento,
       data_evento,
       hora_inicio,
       hora_fim,
@@ -499,12 +512,20 @@ router.put(
 
     const palestrante = palestranteBody || categoria;
     const comAtividades = flagAtividades(com_atividades);
+
+    if (!TIPOS_EVENTO.includes(tipo_evento)) {
+      if (req.file) await removerImagem(null, req.file);
+      return res.status(400).json({
+        success: false,
+        message: "Escolha um tipo de evento: Minicurso, Palestra ou Reunião.",
+      });
+    }
     const vagas = Number(numero_vagas);
 
     const campos = [
       titulo,
       palestrante,
-      organizador,
+      tipo_evento,
       data_evento,
       hora_inicio,
       hora_fim,
@@ -538,6 +559,7 @@ router.put(
 
       const evento = linhas[0];
       const usuario = req.session.usuario;
+      const organizador = usuario.nome || "";
       if (
         usuario.tipo !== "admin" &&
         (!evento.criado_por_matricula ||
@@ -557,7 +579,7 @@ router.put(
 
       await queryWithTimeout(
         `UPDATE eventos SET
-         titulo = ?, imagem_evento = ?, palestrante = ?, organizador = ?,
+         titulo = ?, imagem_evento = ?, palestrante = ?, organizador = ?, tipo_evento = ?,
          data_evento = ?, hora_inicio = ?, hora_fim = ?,
          local_eventos = ?, numero_vagas = ?, com_atividades = ?
        WHERE id = ?`,
@@ -566,6 +588,7 @@ router.put(
           imagemFinal,
           palestrante,
           organizador,
+          tipo_evento,
           data_evento,
           hora_inicio,
           hora_fim,
@@ -643,16 +666,17 @@ router.post(
 
       const resultado = await queryWithTimeout(
         `INSERT INTO eventos (
-         titulo, imagem_evento, palestrante, organizador,
+         titulo, imagem_evento, palestrante, organizador, tipo_evento,
          data_evento, hora_inicio, hora_fim,
          local_eventos, numero_vagas, com_atividades,
          criado_por_matricula, criado_por_nome
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           sol.titulo,
           sol.imagem_evento,
           sol.palestrante,
           sol.organizador,
+          sol.tipo_evento,
           sol.data_evento,
           sol.hora_inicio,
           sol.hora_fim,
@@ -1024,6 +1048,23 @@ router.get("/inscricoes/me", exigirParticipante, async (req, res) => {
 // Inscritos reais do evento para a tela de validação de presença.
 router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
   try {
+    if (req.session.usuario.tipo !== "admin") {
+      const [dono] = await queryWithTimeout(
+        "SELECT criado_por_matricula FROM eventos WHERE id = ? LIMIT 1",
+        [req.params.id],
+      );
+      if (
+        !dono.length ||
+        String(dono[0].criado_por_matricula || "") !==
+          String(req.session.usuario.matricula)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Você só pode validar presença dos eventos que criou.",
+        });
+      }
+    }
+
     let linhas;
     try {
       linhas = await queryWithTimeout(
@@ -1138,7 +1179,7 @@ router.get("/eventos", async (req, res) => {
         paramsBase,
       ),
       queryWithTimeout(
-        `SELECT id, titulo, imagem_evento, palestrante, organizador,
+        `SELECT id, titulo, imagem_evento, palestrante, organizador, tipo_evento,
                 data_evento, hora_inicio, hora_fim,
                 local_eventos, numero_vagas, com_atividades
          FROM eventos

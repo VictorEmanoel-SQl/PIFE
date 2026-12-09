@@ -562,4 +562,29 @@ body {
     .conteudo h1 { font-size: 38px; }
     .subtitulo { font-size: 22px; }
     .rodape { grid-template-columns: 1fr; }
+
+    /* Botão de subir: fixo no canto da tela, nunca sobre os cards */
+    .voltar-topo {
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        z-index: 50;
+    }
+
+    /* Botões do popup de reprovação cabem dentro da caixa */
+    .modal-acao-caixa,
+    .modal-acao-caixa.claro {
+        padding: 32px 20px;
+    }
+
+    .modal-acao-botoes {
+        gap: 10px;
+    }
+
+    .modal-acao-botoes button {
+        min-width: 0;
+        flex: 1 1 0;
+        padding: 10px 8px;
+        font-size: 18px;
+    }
 }

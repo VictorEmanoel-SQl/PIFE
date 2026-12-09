@@ -205,10 +205,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       "palestrante",
       document.getElementById("palestrante").value.trim(),
     );
-    dados.append(
-      "organizador",
-      document.getElementById("organizador").value.trim(),
-    );
+    dados.append("tipo_evento", document.getElementById("tipo_evento").value);
     dados.append("data_evento", document.getElementById("data").value);
     dados.append("hora_inicio", document.getElementById("inicio").value);
     dados.append("hora_fim", document.getElementById("finaliza").value);
