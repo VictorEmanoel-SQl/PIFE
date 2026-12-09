@@ -142,13 +142,7 @@
     definirTexto("#data-evento", EventoComum.formatarData(evento.data_evento));
     definirTexto("#local-evento", evento.local_eventos || "");
     definirTexto("#duracao-evento", duracao(evento));
-    definirTexto("#info-organizador", evento.organizador || "â€”");
-    definirTexto("#info-data", EventoComum.formatarData(evento.data_evento));
-    definirTexto("#info-palestrante", evento.palestrante || "â€”");
-    definirTexto("#publico-evento", evento.palestrante || "â€”");
-    definirTexto("#info-horario", duracao(evento));
-    definirTexto("#info-local", evento.local_eventos || "â€”");
-    definirTexto("#info-carga", duracao(evento));
+    definirTexto("#publico-evento", evento.palestrante || "—");
 
     const imagem = document.getElementById("imagem-evento");
     if (imagem) aplicarImagemEvento(imagem, evento.imagem_evento);

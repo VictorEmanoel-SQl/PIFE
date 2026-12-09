@@ -1,49 +1,10 @@
 /* detalhes-evento-admin.css - gerenciamento de um evento específico */
 
-.informacoes-evento-admin h1 {
-  font-size: 30px;
-  margin-bottom: 14px;
-}
-
-.card-informacoes,
 .validacao-admin {
   background: #f5f4fa;
   border: 1px solid var(--cor-linha);
   border-radius: 13px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-}
-
-.card-informacoes {
-  padding: 20px 30px 24px;
-}
-
-.card-informacoes h2 {
-  text-align: center;
-  color: var(--cor-primaria);
-  font-size: 21px;
-  margin-bottom: 20px;
-}
-
-.grade-informacoes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px 18px;
-}
-
-.item-info h3 {
-  color: var(--cor-primaria);
-  font-size: 14px;
-  margin-bottom: 7px;
-}
-
-.item-info h3 i {
-  margin-right: 7px;
-  font-size: 16px;
-}
-
-.item-info p {
-  color: var(--cor-primaria);
-  font-size: 14px;
 }
 
 .evento-admin {
@@ -158,15 +119,6 @@
 }
 
 @media (max-width: 700px) {
-  .card-informacoes {
-    padding: 18px 15px;
-  }
-
-  .grade-informacoes {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px 10px;
-  }
-
   .evento-conteudo {
     grid-template-columns: 1fr;
   }
@@ -194,8 +146,3 @@
   }
 }
 
-@media (max-width: 380px) {
-  .grade-informacoes {
-    grid-template-columns: 1fr;
-  }
-}
