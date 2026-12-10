@@ -142,45 +142,11 @@
       }
     });
 
-    const inscricao = document.createElement("button");
-    inscricao.type = "button";
-    inscricao.textContent = inscricoes.has(String(atividade.id))
-      ? "Inscrito"
-      : "Inscreva-se";
-    inscricao.classList.toggle(
-      "inscrito",
-      inscricoes.has(String(atividade.id)),
-    );
-    inscricao.addEventListener("click", async () => {
-      const chave = String(atividade.id);
-      if (inscricoes.has(chave)) {
-        const confirmado = await Popup.confirm(
-          "Deseja realmente cancelar a inscriÃ§Ã£o nesta atividade?",
-        );
-        if (!confirmado) return;
-        inscricoes.delete(chave);
-      } else {
-        inscricoes.add(chave);
-      }
-      localStorage.setItem(
-        "inscricoesAtividades",
-        JSON.stringify([...inscricoes]),
-      );
-      inscricao.textContent = inscricoes.has(chave)
-        ? "Inscrito"
-        : "Inscreva-se";
-      inscricao.classList.toggle("inscrito", inscricoes.has(chave));
-    });
-
-    botoes.append(editar, cancelar, inscricao);
+    botoes.append(editar, cancelar);
     detalhes.appendChild(botoes);
     artigo.appendChild(detalhes);
     return artigo;
   }
-
-  const inscricoes = new Set(
-    JSON.parse(localStorage.getItem("inscricoesAtividades") || "[]"),
-  );
 
   async function carregar() {
     const [evento, atividades] = await Promise.all([
