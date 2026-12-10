@@ -54,11 +54,18 @@
   margin-bottom: 18px;
 }
 
-.botoes-evento button {
+.botoes-evento button,
+.botoes-evento a.btn-evento {
   flex: 1;
   min-width: 80px;
   padding: 11px 18px;
   font-size: 15px;
+}
+
+.botoes-evento a.btn-evento {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .validacao-admin button.btn-evento {

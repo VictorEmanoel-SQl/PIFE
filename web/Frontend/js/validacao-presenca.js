@@ -127,9 +127,13 @@
   }
 
   function listaCompleta() {
-    return [...participantes, ...manuais]
-      .filter((participante) => !ocultos.includes(String(participante.id)))
-      .map((participante) => ({
+    // Inscrições reais nunca ficam ocultas; só as adições manuais podem ser removidas.
+    return [
+      ...participantes,
+      ...manuais.filter(
+        (participante) => !ocultos.includes(String(participante.id)),
+      ),
+    ].map((participante) => ({
         ...participante,
         status: presencas[String(participante.id)] || "ausente",
       }));

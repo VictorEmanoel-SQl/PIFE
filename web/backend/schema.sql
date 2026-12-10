@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS inscricao (
   INDEX idx_evento (evento_id),
   INDEX idx_atividade (atividade_id),
   INDEX idx_status (status),
-  FOREIGN KEY (participante_matricula) REFERENCES participante(matricula) ON DELETE CASCADE,
+  -- Sem FK em participante_matricula: administradores também podem se inscrever.
   FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE CASCADE
 );
 

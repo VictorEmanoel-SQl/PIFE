@@ -180,6 +180,11 @@
     const eventoId = encodeURIComponent(evento.id || id);
     aplicarPermissoes(evento, await usuarioLogado());
 
+    const inscrever = document.getElementById("btn-inscrever");
+    if (inscrever) {
+      inscrever.href = `evento-atividades.html?evento_id=${eventoId}`;
+    }
+
     definirTexto("#titulo-evento", evento.titulo || "Evento");
     definirTexto("#data-evento", EventoComum.formatarData(evento.data_evento));
     definirTexto("#local-evento", evento.local_eventos || "");

@@ -47,6 +47,24 @@ function exigirParticipante(req, res, next) {
 
 const TIPOS_EVENTO = ["Minicurso", "Palestra", "Reunião"];
 
+// Inscrições: participantes e administradores podem se inscrever em qualquer evento.
+function exigirInscricao(req, res, next) {
+  if (!req.session || !req.session.usuario) {
+    return res.status(401).json({
+      success: false,
+      message: "Você precisa estar logado.",
+    });
+  }
+  const tipo = req.session.usuario.tipo;
+  if (tipo !== "participante" && tipo !== "admin") {
+    return res.status(403).json({
+      success: false,
+      message: "Acesso permitido apenas para participantes e administradores.",
+    });
+  }
+  return next();
+}
+
 function flagAtividades(valor) {
   return valor === true || valor === 1 || valor === "1" || valor === "true"
     ? 1
@@ -63,11 +81,26 @@ function eventoNoPassado(dataEvento) {
 
 // Intervalo de duração de um evento/atividade, já tratando eventos que
 // terminam depois da meia-noite.
+function parteData(valor) {
+  // mysql2 pode devolver Date (DATETIME/TIMESTAMP) ou string (DATE).
+  if (valor instanceof Date) {
+    return `${valor.getFullYear()}-${String(valor.getMonth() + 1).padStart(2, "0")}-${String(valor.getDate()).padStart(2, "0")}`;
+  }
+  return String(valor || "").slice(0, 10);
+}
+
+function parteHora(valor, padrao) {
+  if (valor instanceof Date) {
+    return `${String(valor.getHours()).padStart(2, "0")}:${String(valor.getMinutes()).padStart(2, "0")}`;
+  }
+  return String(valor || "").slice(0, 5) || padrao;
+}
+
 function intervaloHorario(data, inicio, fim) {
-  const dia = String(data || "").slice(0, 10);
+  const dia = parteData(data);
   if (!dia) return null;
-  const horaInicio = String(inicio || "00:00").slice(0, 5);
-  const horaFim = String(fim || "23:59").slice(0, 5);
+  const horaInicio = parteHora(inicio, "00:00");
+  const horaFim = parteHora(fim, "23:59");
   let inicioDate = new Date(`${dia}T${horaInicio}:00`);
   let fimDate = new Date(`${dia}T${horaFim}:00`);
   if (Number.isNaN(inicioDate.getTime()) || Number.isNaN(fimDate.getTime())) {
@@ -861,7 +894,7 @@ router.get("/eventos/:id/atividades", exigirLogin, async (req, res) => {
   }
 });
 
-router.post("/inscricoes", exigirParticipante, async (req, res) => {
+router.post("/inscricoes", exigirInscricao, async (req, res) => {
   const { evento_id, atividade_id } = req.body;
   if (!evento_id) {
     return res
@@ -988,7 +1021,7 @@ router.post("/inscricoes", exigirParticipante, async (req, res) => {
   }
 });
 
-router.delete("/inscricoes", exigirParticipante, async (req, res) => {
+router.delete("/inscricoes", exigirInscricao, async (req, res) => {
   const { evento_id, atividade_id } = req.body;
   if (!evento_id) {
     return res
@@ -1020,7 +1053,7 @@ router.delete("/inscricoes", exigirParticipante, async (req, res) => {
   }
 });
 
-router.get("/inscricoes/me", exigirParticipante, async (req, res) => {
+router.get("/inscricoes/me", exigirInscricao, async (req, res) => {
   const matricula = req.session.usuario.matricula;
   try {
     const linhas = await queryWithTimeout(
@@ -1049,7 +1082,7 @@ router.get("/inscricoes/me", exigirParticipante, async (req, res) => {
 router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
   try {
     if (req.session.usuario.tipo !== "admin") {
-      const [dono] = await queryWithTimeout(
+      const dono = await queryWithTimeout(
         "SELECT criado_por_matricula FROM eventos WHERE id = ? LIMIT 1",
         [req.params.id],
       );
@@ -1068,10 +1101,13 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
     let linhas;
     try {
       linhas = await queryWithTimeout(
-        `SELECT i.id, i.evento_id, i.atividade_id, i.status, i.criado_em,
-                p.matricula, p.nome, p.email
+        `SELECT i.id, i.evento_id, i.atividade_id, i.status, i.criado_em, i.presenca,
+                COALESCE(p.matricula, adm.matricula, i.participante_matricula) AS matricula,
+                COALESCE(p.nome, adm.nome, i.participante_matricula) AS nome,
+                COALESCE(p.email, adm.email, '') AS email
          FROM inscricao i
-         JOIN participante p ON p.matricula = i.participante_matricula
+         LEFT JOIN participante p ON p.matricula = i.participante_matricula
+         LEFT JOIN administrador adm ON adm.matricula = i.participante_matricula
          WHERE i.evento_id = ? AND i.status = 'inscrito'
          ORDER BY i.criado_em DESC`,
         [req.params.id],
@@ -1097,8 +1133,11 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
         const marcadores = matriculas.map(() => "?").join(",");
         usuarios = await queryWithTimeout(
           `SELECT matricula, nome, email FROM participante
+           WHERE matricula IN (${marcadores})
+           UNION ALL
+           SELECT matricula, nome, email FROM administrador
            WHERE matricula IN (${marcadores})`,
-          matriculas,
+          [...matriculas, ...matriculas],
         );
       }
       const porMatricula = new Map(

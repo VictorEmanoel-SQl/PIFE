@@ -172,6 +172,21 @@ SET @sql = (
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 
+-- ---------- inscrições de administradores ----------
+SET @fk_inscricao = (
+  SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'inscricao'
+    AND COLUMN_NAME = 'participante_matricula'
+    AND REFERENCED_TABLE_NAME = 'participante'
+  LIMIT 1
+);
+SET @sql = IF(@fk_inscricao IS NULL,
+  'SELECT 1',
+  CONCAT('ALTER TABLE inscricao DROP FOREIGN KEY `', @fk_inscricao, '`')
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 -- ---------- presença das inscrições ----------
 SET @sql = (
   SELECT IF(COUNT(*) = 0,
