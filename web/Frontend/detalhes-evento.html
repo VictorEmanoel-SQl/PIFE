@@ -9,7 +9,7 @@
   <link rel="preload" href="css/base.css?v=9" as="style">
   <link rel="stylesheet" href="css/base.css?v=9">
   <link rel="stylesheet" href="css/evento.css?v=9">
-  <link rel="stylesheet" href="css/detalhes-evento.css?v=10">
+  <link rel="stylesheet" href="css/detalhes-evento.css?v=11">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
@@ -50,6 +50,21 @@
 
         <div class="informacoes-evento-detalhes">
           <h1 id="titulo-evento">—</h1>
+
+          <div class="informacao">
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+            <p id="data-evento"></p>
+          </div>
+
+          <div class="informacao">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <p id="local-evento"></p>
+          </div>
+
+          <div class="dados-evento">
+            <div><i class="fa-regular fa-clock" aria-hidden="true"></i> Duração: <span id="duracao-evento">—</span></div>
+            <div><i class="fa-solid fa-users" aria-hidden="true"></i> <span id="publico-evento">—</span></div>
+          </div>
 
           <p style="margin-top: 12px;">
             <a class="btn-evento secundario" id="ver-atividades" href="#">Ver atividades do evento</a>
