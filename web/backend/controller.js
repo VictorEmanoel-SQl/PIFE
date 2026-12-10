@@ -1152,6 +1152,11 @@ router.get("/relatorios/eventos", exigirOrganizador, async (req, res) => {
 
     const condicoes = [];
     const params = [];
+    // Organizador só vê os eventos que ele criou; admin vê todos.
+    if (req.session.usuario.tipo !== "admin") {
+      condicoes.push("e.criado_por_matricula = ?");
+      params.push(req.session.usuario.matricula);
+    }
     if (busca) {
       condicoes.push("(e.titulo LIKE ? OR e.organizador LIKE ?)");
       params.push(`%${busca}%`, `%${busca}%`);
@@ -1194,7 +1199,7 @@ router.get("/relatorios/eventos", exigirOrganizador, async (req, res) => {
   }
 });
 
-router.get("/relatorios/usuarios", exigirOrganizador, async (req, res) => {
+router.get("/relatorios/usuarios", exigirAdmin, async (req, res) => {
   try {
     const linhas = await queryWithTimeout(
       `SELECT nome, matricula, email,

@@ -160,7 +160,33 @@ function baixarCsv() {
   URL.revokeObjectURL(link.href);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  // Organizador acessa somente o relatório dos eventos que criou.
+  let ehAdmin = false;
+  try {
+    const resposta = await fetch("/sessao", {
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (resposta.ok) {
+      const dados = await resposta.json();
+      ehAdmin = Boolean(dados.usuario && dados.usuario.tipo === "admin");
+    }
+  } catch (erro) {
+    console.warn("Não foi possível identificar o perfil:", erro);
+  }
+
+  if (!ehAdmin) {
+    document.querySelectorAll(".tipo-relatorio").forEach((botao) => {
+      if (botao.dataset.tipo !== "eventos") {
+        botao.remove();
+      } else {
+        botao.classList.add("ativo");
+        tipoAtual = "eventos";
+      }
+    });
+  }
+
   document.querySelectorAll(".tipo-relatorio").forEach((botao) => {
     botao.addEventListener("click", () => {
       document
