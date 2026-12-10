@@ -1,0 +1,167 @@
+/* relatorios.css — painel de relatórios (geral, eventos e usuários) */
+
+.acoes-relatorios {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 24px 0 22px;
+}
+
+.tipos-relatorio {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.tipo-relatorio {
+  flex: 1 1 220px;
+  min-width: 200px;
+  min-height: 90px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  border: 2px solid var(--adm-verde);
+  border-radius: 10px;
+  background: var(--adm-cartao);
+  color: var(--adm-texto);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tipo-relatorio strong { font-size: 16px; }
+.tipo-relatorio small { font-size: 12px; line-height: 1.4; }
+
+.tipo-relatorio.ativo {
+  background: var(--adm-verde);
+  color: #fff;
+}
+
+.tipo-relatorio.ativo small { color: #eaf3e6; }
+
+.btn-baixar {
+  align-self: flex-start;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: var(--adm-verde);
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-baixar:hover { background: var(--adm-verde-escuro); }
+
+.filtros-relatorio {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--adm-verde);
+}
+
+.filtros-relatorio > input,
+.filtros-relatorio label input {
+  height: 38px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--adm-fundo);
+  color: var(--adm-texto);
+  font-size: 14px;
+  outline: none;
+}
+
+.filtros-relatorio > input { flex: 1 1 220px; min-width: 180px; }
+
+.filtros-relatorio label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.filtros-relatorio label input { width: 165px; }
+
+.filtros-relatorio button {
+  height: 38px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--adm-fundo);
+  color: var(--adm-verde);
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.tabela-relatorio {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--adm-verde);
+  overflow-x: auto;
+}
+
+.relatorio-grade {
+  display: grid;
+  gap: 10px;
+  min-width: 700px;
+}
+
+.relatorio-coluna {
+  background: var(--adm-cartao);
+  border-radius: 8px;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+.relatorio-coluna h2 {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--adm-verde-linha);
+  color: var(--adm-verde);
+  font-size: 13px;
+  text-align: center;
+}
+
+.relatorio-coluna p {
+  padding: 8px 10px;
+  color: var(--adm-texto);
+  font-size: 12px;
+  line-height: 1.4;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.relatorio-coluna p:last-child { border-bottom: none; }
+.relatorio-coluna p small { display: block; color: var(--adm-secundario); font-size: 11px; }
+
+.carregando,
+.relatorio-vazio {
+  margin: 0;
+  padding: 40px 10px;
+  color: #fff;
+  text-align: center;
+  font-size: 16px;
+}
+
+@media (max-width: 900px) {
+  .acoes-relatorios { flex-direction: column; }
+  .btn-baixar { align-self: stretch; }
+  .filtros-relatorio label input { width: 100%; }
+  .filtros-relatorio label { flex: 1 1 140px; }
+}
+
+@media (max-width: 600px) {
+  .tipo-relatorio { min-width: 100%; }
+  .filtros-relatorio > input { flex-basis: 100%; }
+}

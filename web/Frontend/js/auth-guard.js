@@ -34,6 +34,7 @@
       "evento-atividades.html": ["participante"],
       "detalhes-evento.html": ["participante"],
       "alterarfoto.html": ["participante", "organizador", "admin"],
+      "relatorios.html": ["organizador", "admin"],
     };
 
     const permitidos = permissoes[pagina];

@@ -1,11 +1,136 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relatórios</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios - Portal IFCE Eventos</title>
+
+  <script src="js/auth-guard.js?v=8"></script>
+  <link rel="preload" href="css/base.css?v=9" as="style">
+  <link rel="stylesheet" href="css/base.css?v=9">
+  <link rel="stylesheet" href="css/administrador.css?v=10">
+  <link rel="stylesheet" href="css/relatorios.css?v=1">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
-    
+  <header class="cabecalho">
+    <div class="logo-titulo">
+      <picture>
+        <source type="image/webp" srcset="assets/logo-160.webp 160w, assets/logo-320.webp 320w" sizes="58px" />
+        <img src="assets/logo-160.webp" width="58" height="58" loading="lazy" decoding="async" alt="Logo IFCE" />
+      </picture>
+      <h2>Portal IFCE Eventos</h2>
+    </div>
+    <div class="acoes">
+      <div class="pesquisa">
+        <input type="text" placeholder="Pesquisar Eventos" aria-label="Pesquisar eventos" />
+        <button type="button" aria-label="Pesquisar" class="btn-bounce"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+      </div>
+      <button class="perfil" type="button" onclick="abrirPerfil()" aria-label="Perfil">
+        <img id="fotoPerfilCabecalho" width="32" height="32" loading="lazy" decoding="async" alt="Foto de perfil"
+             style="width:32px;height:32px;border-radius:50%;object-fit:cover;display:none;" />
+        <i id="iconeUsuarioPadraoCabecalho" class="fa-regular fa-user" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="menu">
+      <nav>
+        <a href="administrador.html"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Eventos</a>
+        <a href="organizador.html"><i class="fa-solid fa-grip" aria-hidden="true"></i> Meus eventos</a>
+        <a href="criareventos.html"><i class="fa-solid fa-square-plus" aria-hidden="true"></i> Criar novo evento</a>
+        <div class="separador-nav"></div>
+        <a href="validacao-presenca.html"><i class="fa-regular fa-square-check" aria-hidden="true"></i> Minhas inscrições</a>
+        <a href="certificados.html"><i class="fa-solid fa-medal" aria-hidden="true"></i> Meus certificados</a>
+        <a href="relatorios.html" class="ativo"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Relatórios</a>
+      </nav>
+      <div class="linha-menu"></div>
+    </aside>
+
+    <main class="conteudo">
+      <h1>Relatórios</h1>
+
+      <div class="acoes-relatorios">
+        <div class="tipos-relatorio">
+          <button type="button" class="tipo-relatorio ativo" data-tipo="geral">
+            <strong>Relatório geral</strong>
+            <small>Visão consolidada de eventos, inscrições, presença e carga horária.</small>
+          </button>
+          <button type="button" class="tipo-relatorio" data-tipo="eventos">
+            <strong>Relatório de eventos</strong>
+            <small>Capacidade, atividades e situações de cada evento.</small>
+          </button>
+          <button type="button" class="tipo-relatorio" data-tipo="usuarios">
+            <strong>Relatório de usuários</strong>
+            <small>E-mail, matrícula/siape e nome.</small>
+          </button>
+        </div>
+        <button type="button" class="btn-baixar" id="btn-baixar">Baixar relatório</button>
+      </div>
+
+      <div class="filtros-relatorio">
+        <input type="search" id="filtro-busca" placeholder="Pesquisar eventos" aria-label="Pesquisar eventos" />
+        <label><span>Data inicial</span><input type="date" id="filtro-inicio" aria-label="Data inicial" /></label>
+        <label><span>Data final</span><input type="date" id="filtro-fim" aria-label="Data final" /></label>
+        <button type="button" id="btn-gerar">Gerar relatório</button>
+      </div>
+
+      <div class="tabela-relatorio" id="tabela-relatorio">
+        <p class="carregando">Carregando relatório...</p>
+      </div>
+
+      <button class="voltar-topo" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Voltar ao topo">
+        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+      </button>
+    </main>
+  </div>
+
+  <footer class="rodape">
+    <div class="sobre">
+      <div class="marca-rodape">
+        <picture>
+          <source type="image/webp" srcset="assets/logo-160.webp 160w, assets/logo-320.webp 320w" sizes="50px" />
+          <img src="assets/logo-160.webp" width="50" height="50" loading="lazy" decoding="async" alt="Logo IFCE" />
+        </picture>
+        <h3>Portal IFCE Eventos</h3>
+      </div>
+      <p>Plataforma de visualização<br />de Eventos no IFCE - Campus<br />Cedro.</p>
+    </div>
+    <div class="contato">
+      <h3>Contato</h3>
+      <p><i class="fa-regular fa-envelope" aria-hidden="true"></i> Ifce31@gmail.com</p>
+      <p><i class="fa-solid fa-phone" aria-hidden="true"></i> (88) 9 9999-9999</p>
+      <p><i class="fa-solid fa-location-arrow" aria-hidden="true"></i> Rua João Pessoa, 123, Cedro-CE</p>
+    </div>
+    <div class="desenvolvedores">
+      <h3>Desenvolvedores</h3>
+      <p><i class="fa-regular fa-user" aria-hidden="true"></i> Alisson</p>
+      <p><i class="fa-regular fa-user" aria-hidden="true"></i> Ana Clara</p>
+      <p><i class="fa-regular fa-user" aria-hidden="true"></i> João Vitor</p>
+      <p><i class="fa-regular fa-user" aria-hidden="true"></i> Victor Emanoel</p>
+    </div>
+  </footer>
+
+  <div id="modalPerfil" class="modal-fundo" onclick="fecharPerfilFora(event)">
+    <div class="modal-conteudo" onclick="event.stopPropagation()">
+      <button class="fechar-modal" type="button" onclick="fecharPerfil()" aria-label="Fechar">&times;</button>
+      <button class="opcao-perfil" type="button" onclick="window.location.href = 'redefinirsenha.html'">
+        <img src="assets/icons/chave.svg" class="icone-svg" alt="" /><span>Alterar senha</span>
+      </button>
+      <button class="opcao-perfil" type="button" onclick="window.location.href = 'alterarfoto.html'">
+        <img src="assets/icons/usuario.svg" class="icone-svg" alt="" /><span>Alterar foto de perfil</span>
+      </button>
+      <button class="opcao-perfil sair" type="button" onclick="sair()">
+        <img src="assets/icons/saida.svg" class="icone-svg" alt="" /><span>Sair</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="js/popup.js?v=8" defer></script>
+  <script src="js/perfil-comum.js?v=1" defer></script>
+  <script src="js/tempo-evento.js?v=3" defer></script>
+  <script src="js/relatorios.js?v=1" defer></script>
 </body>
 </html>

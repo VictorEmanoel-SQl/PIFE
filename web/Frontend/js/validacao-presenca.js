@@ -110,6 +110,14 @@
         }
       });
       participantes = [...porMatricula.values()];
+      participantes.forEach((participante) => {
+        if (
+          participante.presenca &&
+          participante.presenca !== "pendente"
+        ) {
+          presencas[String(participante.id)] = participante.presenca;
+        }
+      });
     } catch (erro) {
       console.warn("Não foi possível carregar as inscrições:", erro);
       erroCarregamento =
@@ -137,10 +145,32 @@
     if (elAusentes) elAusentes.textContent = String(ausentes);
   }
 
-  function definirStatus(participante, status) {
+  async function definirStatus(participante, status) {
     presencas[String(participante.id)] = status;
     salvarLocais();
     renderizar();
+
+    try {
+      const resposta = await fetch(
+        `/inscricoes/${encodeURIComponent(participante.id)}/presenca`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ presenca: status }),
+        },
+      );
+      if (!resposta.ok) {
+        const dados = await resposta.json().catch(() => null);
+        throw new Error(
+          (dados && dados.message) || "Não foi possível salvar a presença.",
+        );
+      }
+    } catch (erro) {
+      await Popup.alert(erro.message || "Erro ao salvar presença.", {
+        titulo: "Erro",
+      });
+    }
   }
 
   function criarLinha(participante) {

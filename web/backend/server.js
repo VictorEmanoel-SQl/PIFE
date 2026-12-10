@@ -64,6 +64,7 @@ const REGRAS_PAGINAS = {
   "/evento-atividades.html": ["participante"],
   "/detalhes-evento.html": ["participante"],
   "/alterarfoto.html": ["participante", "organizador", "admin"],
+  "/relatorios.html": ["organizador", "admin"],
 };
 
 app.use((req, res, next) => {

@@ -20,7 +20,8 @@ O projeto é uma aplicação **Node/Express + MySQL**: o Express serve o fronten
 - Solicitação de criação de eventos (sujeita à aprovação de um administrador);
 - Cadastro de atividades vinculadas a eventos;
 - Edição/exclusão de eventos e atividades sob sua responsabilidade;
-- Validação de presença.
+- Validação de presença;
+- Relatórios (geral, de eventos e de usuários, com filtro por data e exportação CSV).
 
 ### Administrador
 - Aprovação ou reprovação (com justificativa) de solicitações de criação de eventos;
@@ -82,7 +83,7 @@ cp .env.example .env          # no Windows: copy .env.example .env
 mysql -u root -p < web/backend/schema.sql
 ```
 
-3. Atualize um banco já existente (coluna `tipo_evento` etc.):
+3. Atualize um banco já existente (colunas `tipo_evento`, `presenca` etc.):
 
 ```bash
 node web/backend/aplicar-migracao.js

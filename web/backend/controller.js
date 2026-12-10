@@ -1083,7 +1083,7 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
         erro.message,
       );
       const inscricoes = await queryWithTimeout(
-        `SELECT id, participante_matricula, evento_id, atividade_id, status
+        `SELECT id, participante_matricula, evento_id, atividade_id, status, presenca
          FROM inscricao
          WHERE evento_id = ? AND status = 'inscrito'
          ORDER BY id DESC`,
@@ -1111,6 +1111,7 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
           email: "",
         }),
         criado_em: null,
+        presenca: item.presenca || "pendente",
       }));
     }
 
@@ -1127,6 +1128,7 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
         nome: linha.nome,
         email: linha.email,
         status: linha.status,
+        presenca: linha.presenca,
         criado_em: linha.criado_em,
       })),
     });
@@ -1140,6 +1142,120 @@ router.get("/eventos/:id/inscricoes", exigirOrganizador, async (req, res) => {
     });
   }
 });
+
+// ---------- Relatórios ----------
+router.get("/relatorios/eventos", exigirOrganizador, async (req, res) => {
+  try {
+    const busca = String(req.query.busca || "").trim().slice(0, 100);
+    const inicio = String(req.query.inicio || "").slice(0, 10);
+    const fim = String(req.query.fim || "").slice(0, 10);
+
+    const condicoes = [];
+    const params = [];
+    if (busca) {
+      condicoes.push("(e.titulo LIKE ? OR e.organizador LIKE ?)");
+      params.push(`%${busca}%`, `%${busca}%`);
+    }
+    if (inicio) {
+      condicoes.push("e.data_evento >= ?");
+      params.push(inicio);
+    }
+    if (fim) {
+      condicoes.push("e.data_evento <= ?");
+      params.push(fim);
+    }
+    const where = condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : "";
+
+    const linhas = await queryWithTimeout(
+      `SELECT e.id, e.titulo, e.data_evento, e.hora_inicio, e.hora_fim,
+              e.numero_vagas, e.organizador, e.criado_por_nome,
+              (SELECT COUNT(*) FROM inscricao i
+                WHERE i.evento_id = e.id AND i.status = 'inscrito') AS inscritos,
+              (SELECT COUNT(*) FROM inscricao i
+                WHERE i.evento_id = e.id AND i.status = 'inscrito'
+                  AND i.presenca = 'presente') AS presentes
+       FROM eventos e ${where}
+       ORDER BY e.data_evento DESC, e.hora_inicio DESC`,
+      params,
+    );
+
+    return res.json({
+      success: true,
+      eventos: linhas.map((linha) => ({
+        ...linha,
+        id: Number(linha.id),
+        numero_vagas: Number(linha.numero_vagas),
+        inscritos: Number(linha.inscritos),
+        presentes: Number(linha.presentes),
+      })),
+    });
+  } catch (erro) {
+    return enviarErro(res, 500, "Erro ao gerar relatório de eventos", erro);
+  }
+});
+
+router.get("/relatorios/usuarios", exigirOrganizador, async (req, res) => {
+  try {
+    const linhas = await queryWithTimeout(
+      `SELECT nome, matricula, email,
+              CASE WHEN nivel = 'admin' OR adm = 1 THEN 'Administrador' ELSE 'Organizador' END AS tipo
+       FROM administrador
+       UNION ALL
+       SELECT nome, matricula, email, 'Participante' AS tipo FROM participante
+       ORDER BY nome`,
+      [],
+    );
+    return res.json({ success: true, usuarios: linhas });
+  } catch (erro) {
+    return enviarErro(res, 500, "Erro ao gerar relatório de usuários", erro);
+  }
+});
+
+// Atualiza a presença de uma inscrição (usado pela validação de presença).
+router.patch(
+  "/inscricoes/:id/presenca",
+  exigirOrganizador,
+  async (req, res) => {
+    const presenca = String(req.body.presenca || "");
+    if (!["pendente", "presente", "ausente"].includes(presenca)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Situação de presença inválida." });
+    }
+
+    try {
+      const [inscricoes] = await queryWithTimeout(
+        `SELECT i.id, e.criado_por_matricula
+         FROM inscricao i JOIN eventos e ON e.id = i.evento_id
+         WHERE i.id = ? LIMIT 1`,
+        [req.params.id],
+      );
+      if (!inscricoes.length) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Inscrição não encontrada." });
+      }
+      if (
+        req.session.usuario.tipo !== "admin" &&
+        String(inscricoes[0].criado_por_matricula || "") !==
+          String(req.session.usuario.matricula)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Você só pode validar presença dos eventos que criou.",
+        });
+      }
+
+      await queryWithTimeout(
+        "UPDATE inscricao SET presenca = ? WHERE id = ?",
+        [presenca, req.params.id],
+      );
+      return res.json({ success: true, presenca });
+    } catch (erro) {
+      return enviarErro(res, 500, "Erro ao atualizar presença", erro);
+    }
+  },
+);
 
 router.get("/eventos", async (req, res) => {
   try {

@@ -101,6 +101,7 @@ CREATE TABLE IF NOT EXISTS inscricao (
   evento_id INT NOT NULL,
   atividade_id INT NULL,
   status ENUM('inscrito', 'cancelado') NOT NULL DEFAULT 'inscrito',
+  presenca ENUM('pendente', 'presente', 'ausente') NOT NULL DEFAULT 'pendente',
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   atividade_chave INT GENERATED ALWAYS AS (COALESCE(atividade_id, 0)) STORED,
   UNIQUE KEY uk_inscricao (participante_matricula, evento_id, atividade_chave),

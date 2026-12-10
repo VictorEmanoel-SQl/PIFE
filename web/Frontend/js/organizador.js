@@ -319,6 +319,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      if (texto.includes("Relatórios")) {
+        window.location.href = "relatorios.html";
+        return;
+      }
+
       if (texto.includes("Meus eventos")) chave = "Meus eventos";
       else if (texto.includes("Minhas inscrições")) chave = "Minhas inscrições";
       else if (texto.includes("Certificados")) chave = "Meus certificados";

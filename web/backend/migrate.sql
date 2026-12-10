@@ -171,6 +171,17 @@ SET @sql = (
 );
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
+
+-- ---------- presença das inscrições ----------
+SET @sql = (
+  SELECT IF(COUNT(*) = 0,
+    'ALTER TABLE inscricao ADD COLUMN presenca ENUM(''pendente'', ''presente'', ''ausente'') NOT NULL DEFAULT ''pendente'' AFTER status',
+    'SELECT 1')
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = 'LDS' AND TABLE_NAME = 'inscricao' AND COLUMN_NAME = 'presenca'
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 -- ---------- sessões persistentes ----------
 CREATE TABLE IF NOT EXISTS sessoes (
   sid VARCHAR(255) NOT NULL PRIMARY KEY,
