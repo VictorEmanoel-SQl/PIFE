@@ -234,6 +234,71 @@ async function buscarEventos({ page = 1, busca = "", meus = false } = {}) {
   }
 }
 
+// Inscrições reais do usuário (participante, organizador ou admin).
+async function carregarInscricoes() {
+  const controller = criarController();
+  mostrarSkeletons();
+
+  try {
+    const resposta = await fetch("/inscricoes/me", {
+      credentials: "include",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+
+    let dados = null;
+    try {
+      dados = await resposta.json();
+    } catch (erro) {}
+
+    if (!resposta.ok || !dados || !dados.success) {
+      throw new Error(
+        (dados && dados.message) || "Falha ao carregar suas inscrições.",
+      );
+    }
+
+    const ids = [
+      ...new Set((dados.inscricoes || []).map((item) => item.evento_id)),
+    ];
+
+    if (!ids.length) {
+      renderizarEventos([], "VOCÊ NÃO ESTÁ INSCRITO EM NENHUM EVENTO");
+      renderizarPaginacao(null);
+      return;
+    }
+
+    const eventos = await Promise.all(
+      ids.map(async (eventoId) => {
+        try {
+          const respostaEvento = await fetch(
+            `/eventos/${encodeURIComponent(eventoId)}`,
+            {
+              credentials: "include",
+              cache: "no-store",
+              signal: controller.signal,
+            },
+          );
+          const dadosEvento = await respostaEvento.json();
+          return respostaEvento.ok && dadosEvento.success && dadosEvento.evento
+            ? dadosEvento.evento
+            : null;
+        } catch (erro) {
+          if (erro.name === "AbortError") throw erro;
+          return null;
+        }
+      }),
+    );
+
+    renderizarEventos(eventos.filter(Boolean));
+    renderizarPaginacao(null);
+  } catch (erro) {
+    if (erro.name === "AbortError") return;
+    mostrarErroCarregamento(erro.message || "ERRO AO CARREGAR INSCRIÇÕES");
+  } finally {
+    finalizarController(controller);
+  }
+}
+
 async function carregarEventos(page = 1, meus = modoMeus) {
   return buscarEventos({ page, busca: termoAtual, meus });
 }
@@ -499,6 +564,11 @@ document.addEventListener("DOMContentLoaded", () => {
         termoAtual = "";
         if (input) input.value = "";
         carregarEventos(1, true);
+      } else if (chave === "Minhas inscrições") {
+        if (controllerEventos) controllerEventos.abort();
+        const paginacao = document.getElementById("paginacao-eventos");
+        if (paginacao) paginacao.remove();
+        carregarInscricoes();
       } else if (chave === "Solicitações") {
         if (controllerEventos) controllerEventos.abort();
         const paginacao = document.getElementById("paginacao-eventos");
