@@ -176,6 +176,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.warn("Não foi possível identificar o perfil:", erro);
   }
 
+  const opcaoAdicionarAdm = document.getElementById("opcao-adicionar-adm");
+  if (opcaoAdicionarAdm) {
+    opcaoAdicionarAdm.style.display = ehAdmin ? "flex" : "none";
+  }
+
   if (!ehAdmin) {
     document.querySelectorAll(".tipo-relatorio").forEach((botao) => {
       if (botao.dataset.tipo !== "eventos") {
