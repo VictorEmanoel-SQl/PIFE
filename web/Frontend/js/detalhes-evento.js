@@ -6,7 +6,30 @@
     if (elemento) elemento.textContent = texto;
   }
 
+  // Garante que os campos de detalhe existam mesmo se o HTML estiver em cache.
+  function garantirDetalhes() {
+    const info = document.querySelector(".informacoes-evento-detalhes");
+    if (!info || document.getElementById("data-evento")) return;
+
+    const bloco = document.createElement("div");
+    bloco.innerHTML = `
+      <div class="informacao">
+        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+        <p id="data-evento"></p>
+      </div>
+      <div class="informacao">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        <p id="local-evento"></p>
+      </div>
+      <div class="dados-evento">
+        <div><i class="fa-regular fa-clock" aria-hidden="true"></i> Duração: <span id="duracao-evento">—</span></div>
+        <div><i class="fa-solid fa-users" aria-hidden="true"></i> <span id="publico-evento">—</span></div>
+      </div>`;
+    info.insertBefore(bloco, info.querySelector("p") || null);
+  }
+
   async function carregar() {
+    garantirDetalhes();
     const evento = await EventoComum.carregarEvento(id);
 
     definirTexto("#titulo-evento", evento.titulo || "Evento");
@@ -38,9 +61,10 @@
 
   const voltar = document.getElementById("voltar");
   if (voltar) {
-    voltar.addEventListener("click", () =>
-      EventoComum.voltar("participante.html"),
-    );
+    voltar.addEventListener("click", () => {
+      localStorage.removeItem("paginaOrigem");
+      window.location.href = "participante.html";
+    });
   }
 
   carregar();

@@ -212,7 +212,20 @@
     return artigo;
   }
 
+  function garantirInfoEvento() {
+    if (document.getElementById("data-evento")) return;
+    const destino = document.querySelector(".evento");
+    if (!destino) return;
+    const bloco = document.createElement("div");
+    bloco.className = "informacoes-evento";
+    bloco.innerHTML = `
+      <span><i class="fa-regular fa-calendar" aria-hidden="true"></i><span id="data-evento"></span></span>
+      <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="local-evento"></span></span>`;
+    destino.appendChild(bloco);
+  }
+
   async function carregar() {
+    garantirInfoEvento();
     const [evento, atividades] = await Promise.all([
       EventoComum.carregarEvento(id),
       EventoComum.carregarAtividades(id),
@@ -292,9 +305,10 @@
 
   const voltar = document.getElementById("voltar");
   if (voltar) {
-    voltar.addEventListener("click", () =>
-      EventoComum.voltar("participante.html"),
-    );
+    voltar.addEventListener("click", () => {
+      localStorage.removeItem("paginaOrigem");
+      window.location.href = "participante.html";
+    });
   }
 
   carregar();
