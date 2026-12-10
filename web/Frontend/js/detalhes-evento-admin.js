@@ -37,9 +37,12 @@
       return;
     }
 
-    // Organizador só gerencia os eventos que ele mesmo criou.
-    const botoesEvento = document.querySelector(".botoes-evento");
-    if (botoesEvento) botoesEvento.remove();
+    // Organizador só gerencia os eventos que ele mesmo criou, mas mantém
+    // o link de inscrição disponível para eventos de outras pessoas.
+    ["btn-editar", "btn-cancelar"].forEach((id) => {
+      const botao = document.getElementById(id);
+      if (botao) botao.remove();
+    });
 
     const validacao = document.querySelector(".validacao-admin");
     if (validacao) validacao.remove();
