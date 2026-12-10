@@ -248,10 +248,14 @@
     atualizarBotaoInscricao();
 
     const usuario = await usuarioLogado();
+    const matriculaLogada = String((usuario && usuario.matricula) || "").trim();
+    const criadorEvento = String(evento.criado_por_matricula || "").trim();
     const naoPodeInscrever =
       usuario &&
       (usuario.tipo === "organizador" || usuario.tipo === "admin") &&
-      String(usuario.matricula) === String(evento.criado_por_matricula || "");
+      matriculaLogada &&
+      criadorEvento &&
+      matriculaLogada === criadorEvento;
     if (naoPodeInscrever) {
       const botaoInscricao = document.getElementById("btn-inscricao");
       if (botaoInscricao) {

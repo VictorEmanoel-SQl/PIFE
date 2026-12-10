@@ -917,11 +917,14 @@ router.post("/inscricoes", exigirInscricao, async (req, res) => {
     }
 
     // Organizador/admin podem se inscrever em eventos de outros, mas não nos seus.
+    const matriculaLogada = String(req.session.usuario.matricula || "").trim();
+    const criadorEvento = String(evento[0].criado_por_matricula || "").trim();
     if (
       (req.session.usuario.tipo === "organizador" ||
         req.session.usuario.tipo === "admin") &&
-      String(evento[0].criado_por_matricula || "") ===
-        String(req.session.usuario.matricula)
+      matriculaLogada &&
+      criadorEvento &&
+      matriculaLogada === criadorEvento
     ) {
       return res.status(403).json({
         success: false,
