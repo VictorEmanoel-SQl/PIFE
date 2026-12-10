@@ -25,7 +25,17 @@
     const titulo = document.getElementById("titulo-secao-evento");
     if (titulo) titulo.textContent = podeGerenciar ? "Meu evento" : "Evento";
 
-    if (podeGerenciar) return;
+    if (podeGerenciar) {
+      // Organizador/admin não se inscrevem nos eventos que criaram.
+      if (
+        usuario &&
+        (usuario.tipo === "organizador" || usuario.tipo === "admin")
+      ) {
+        const inscrever = document.getElementById("btn-inscrever");
+        if (inscrever) inscrever.remove();
+      }
+      return;
+    }
 
     // Organizador só gerencia os eventos que ele mesmo criou.
     const botoesEvento = document.querySelector(".botoes-evento");

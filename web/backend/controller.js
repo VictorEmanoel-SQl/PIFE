@@ -56,10 +56,11 @@ function exigirInscricao(req, res, next) {
     });
   }
   const tipo = req.session.usuario.tipo;
-  if (tipo !== "participante" && tipo !== "admin") {
+  if (!["participante", "organizador", "admin"].includes(tipo)) {
     return res.status(403).json({
       success: false,
-      message: "Acesso permitido apenas para participantes e administradores.",
+      message:
+        "Acesso permitido apenas para participantes, organizadores e administradores.",
     });
   }
   return next();
@@ -905,7 +906,7 @@ router.post("/inscricoes", exigirInscricao, async (req, res) => {
 
   try {
     const evento = await queryWithTimeout(
-      `SELECT id, data_evento, hora_inicio, hora_fim
+      `SELECT id, data_evento, hora_inicio, hora_fim, criado_por_matricula
        FROM eventos WHERE id = ? LIMIT 1`,
       [evento_id],
     );
@@ -913,6 +914,19 @@ router.post("/inscricoes", exigirInscricao, async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "Evento não encontrado." });
+    }
+
+    // Organizador/admin podem se inscrever em eventos de outros, mas não nos seus.
+    if (
+      (req.session.usuario.tipo === "organizador" ||
+        req.session.usuario.tipo === "admin") &&
+      String(evento[0].criado_por_matricula || "") ===
+        String(req.session.usuario.matricula)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Você não pode se inscrever em eventos que criou.",
+      });
     }
 
     let atividadeId = null;
@@ -1340,7 +1354,7 @@ router.get("/eventos", async (req, res) => {
       ),
       queryWithTimeout(
         `SELECT id, titulo, imagem_evento, palestrante, organizador, tipo_evento,
-                data_evento, hora_inicio, hora_fim,
+                criado_por_matricula, data_evento, hora_inicio, hora_fim,
                 local_eventos, numero_vagas, com_atividades
          FROM eventos
          WHERE 1=1${filtro.sql}${filtroMeus}

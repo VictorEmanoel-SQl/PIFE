@@ -29,11 +29,11 @@
       "validacao-presenca.html": ["organizador", "admin"],
       "adicionaradm.html": ["admin"],
       "participante.html": ["participante"],
-      "evento-atividades.html": ["participante", "admin"],
-      "detalhes-evento.html": ["participante", "admin"],
+      "evento-atividades.html": ["participante", "organizador", "admin"],
+      "detalhes-evento.html": ["participante", "organizador", "admin"],
       "alterarfoto.html": ["participante", "organizador", "admin"],
-      "certificados.html": ["participante", "admin"],
-      "certificado.html": ["participante", "admin"],
+      "certificados.html": ["participante", "organizador", "admin"],
+      "certificado.html": ["participante", "organizador", "admin"],
       "relatorios.html": ["organizador", "admin"],
     };
 

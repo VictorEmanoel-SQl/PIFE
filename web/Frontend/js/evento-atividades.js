@@ -1,6 +1,20 @@
 (function inicializar() {
   const id = EventoComum.obterEventoId();
   const inscricoes = new Set();
+
+  async function usuarioLogado() {
+    try {
+      const resposta = await fetch("/sessao", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!resposta.ok) return null;
+      const dados = await resposta.json();
+      return dados.usuario || null;
+    } catch (erro) {
+      return null;
+    }
+  }
   let inscritoEvento = false;
 
   function chaveInscricao(atividadeId) {
@@ -233,8 +247,21 @@
     await carregarInscricoes();
     atualizarBotaoInscricao();
 
+    const usuario = await usuarioLogado();
+    const naoPodeInscrever =
+      usuario &&
+      (usuario.tipo === "organizador" || usuario.tipo === "admin") &&
+      String(usuario.matricula) === String(evento.criado_por_matricula || "");
+    if (naoPodeInscrever) {
+      const botaoInscricao = document.getElementById("btn-inscricao");
+      if (botaoInscricao) {
+        botaoInscricao.textContent = "Evento criado por você";
+        botaoInscricao.disabled = true;
+      }
+    }
+
     const botaoInscricao = document.getElementById("btn-inscricao");
-    if (botaoInscricao) {
+    if (botaoInscricao && !naoPodeInscrever) {
       botaoInscricao.addEventListener("click", async () => {
         const inscrito = inscritoEvento;
 
