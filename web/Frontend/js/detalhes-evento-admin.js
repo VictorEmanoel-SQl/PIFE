@@ -23,14 +23,11 @@
     const podeGerenciar = ehAdmin || ehCriador;
 
     const titulo = document.getElementById("titulo-secao-evento");
-    if (titulo) titulo.textContent = podeGerenciar ? "Meu evento" : "Evento";
+    if (titulo) titulo.textContent = ehCriador ? "Meu evento" : "Evento";
 
     if (podeGerenciar) {
-      // Organizador/admin não se inscrevem nos eventos que criaram.
-      if (
-        usuario &&
-        (usuario.tipo === "organizador" || usuario.tipo === "admin")
-      ) {
+      // Só esconde a inscrição no evento criado pelo próprio usuário.
+      if (ehCriador) {
         const inscrever = document.getElementById("btn-inscrever");
         if (inscrever) inscrever.remove();
       }
