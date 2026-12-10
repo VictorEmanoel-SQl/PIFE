@@ -63,7 +63,9 @@
   if (voltar) {
     voltar.addEventListener("click", () => {
       localStorage.removeItem("paginaOrigem");
-      window.location.href = "participante.html";
+      window.location.href = window.paginaPainel
+        ? window.paginaPainel()
+        : "participante.html";
     });
   }
 

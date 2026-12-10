@@ -78,6 +78,14 @@
     }
   }
 
+  // Página inicial de cada perfil (usada pelo botão Voltar e pelo perfil).
+  window.paginaPainel = function () {
+    const tipo = localStorage.getItem("tipoUsuario");
+    if (tipo === "admin") return "administrador.html";
+    if (tipo === "organizador") return "organizador.html";
+    return "participante.html";
+  };
+
   validarSessaoServidor();
 
   window.addEventListener("pageshow", (evento) => {

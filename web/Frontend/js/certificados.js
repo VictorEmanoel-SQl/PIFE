@@ -4,6 +4,9 @@
 let certificadosDisponiveis = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
+  const voltar = document.querySelector(".voltar");
+  if (voltar && window.paginaPainel) voltar.href = window.paginaPainel();
+
   const lista = document.getElementById("lista-certificados");
   const busca = document.getElementById("busca-certificados");
   if (!lista) return;

@@ -34,7 +34,10 @@ async function carregarPerfil() {
 }
 
 function abrirPerfil() {
-  localStorage.setItem("paginaOrigem", "participante.html");
+  localStorage.setItem(
+    "paginaOrigem",
+    window.paginaPainel ? window.paginaPainel() : "participante.html",
+  );
   const modal = document.getElementById("modalPerfil");
   if (modal) modal.style.display = "flex";
 }
